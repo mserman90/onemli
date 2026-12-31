@@ -39,13 +39,15 @@ test("computePresetWeights prioritizes drinking water in drinking mode", () => {
   assert.ok(Math.abs(sum - 100) < 0.05);
 });
 
-test("calcBasinMetrics computes 100 for all-5 scores and 0 for all-0 scores", () => {
+test("calcBasinMetrics distinguishes assessed 0 from unassessed null", () => {
   const w = computeDefaultWeights();
   const fullScores = {};
-  const emptyScores = {};
+  const zeroScores = {};
+  const unassessedScores = {};
   CRITERIA.forEach(c => {
     fullScores[c.id] = 5;
-    emptyScores[c.id] = 0;
+    zeroScores[c.id] = 0;
+    unassessedScores[c.id] = null;
   });
 
   const full = calcBasinMetrics({ scores: fullScores }, w);
@@ -53,10 +55,18 @@ test("calcBasinMetrics computes 100 for all-5 scores and 0 for all-0 scores", ()
   assert.equal(full.completenessPct, 100);
   assert.equal(full.alerts.length, 4);
 
-  const empty = calcBasinMetrics({ scores: emptyScores }, w);
-  assert.equal(empty.totalScore, 0);
-  assert.equal(empty.completenessPct, 0);
-  assert.equal(empty.alerts[0].cls, "tag-ok");
+  const zero = calcBasinMetrics({ scores: zeroScores }, w);
+  assert.equal(zero.totalScore, 0);
+  assert.equal(zero.completenessPct, 100);
+  assert.equal(zero.alerts[0].cls, "tag-ok");
+
+  const unassessed = calcBasinMetrics({ scores: unassessedScores }, w);
+  assert.equal(unassessed.totalScore, 0);
+  assert.equal(unassessed.completenessPct, 0);
+
+  const partial = calcBasinMetrics({ scores: { k1_1: 5, k1_2: null } }, w);
+  assert.equal(Math.round(partial.totalScore), 100);
+  assert.equal(partial.filledCount, 1);
 });
 
 test("getRecommendedMeasures returns default monitoring when all scores are low", () => {

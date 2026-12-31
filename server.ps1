@@ -347,13 +347,13 @@ function Analyze-TargetPath {
         }
 
         # Objektif 0-5 arası taslak puanlama (metin/veri kanıt yoğunluğuna göre)
-        $score = 0
-        if ($hits -eq 0) { $score = 0 }
+        $score = $null
+        if ($hits -eq 0 -and $negatedHits -gt 0) { $score = 0 }
         elseif ($hits -eq 1) { $score = 1 }
-        elseif ($hits -le 3) { $score = 2 }
-        elseif ($hits -le 5) { $score = 3 }
-        elseif ($hits -le 8) { $score = 4 }
-        else { $score = 5 }
+        elseif ($hits -le 3 -and $hits -gt 0) { $score = 2 }
+        elseif ($hits -le 5 -and $hits -gt 0) { $score = 3 }
+        elseif ($hits -le 8 -and $hits -gt 0) { $score = 4 }
+        elseif ($hits -gt 8) { $score = 5 }
 
         $scores[$c.id] = $score
         $matchCounts[$c.id] = $hits

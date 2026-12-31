@@ -114,33 +114,39 @@
 
   function calcBasinMetrics(basin, weightsObj) {
     const scores = (basin && basin.scores) || {};
-    const totalWeight = CRITERIA.reduce((acc, c) => acc + (Number(weightsObj[c.id]) || 0), 0) || 1;
     let weightedSum = 0;
+    let assessedWeight = 0;
+    let filledCount = 0;
     const catSums = { 1: 0, 2: 0, 3: 0, 4: 0 };
     const catMax = { 1: 0, 2: 0, 3: 0, 4: 0 };
 
     CRITERIA.forEach(c => {
       const w = Number(weightsObj[c.id]) || 0;
-      const s = Math.max(0, Math.min(5, Number(scores[c.id]) || 0));
-      weightedSum += (s / 5) * w;
-      catSums[c.cat] += (s / 5) * w;
-      catMax[c.cat] += w;
+      const raw = scores[c.id];
+      const isAssessed = raw !== null && raw !== undefined && raw !== "" && !Number.isNaN(Number(raw));
+      if (isAssessed) {
+        const s = Math.max(0, Math.min(5, Number(raw)));
+        weightedSum += (s / 5) * w;
+        assessedWeight += w;
+        catSums[c.cat] += (s / 5) * w;
+        catMax[c.cat] += w;
+        filledCount++;
+      }
     });
 
-    const totalScore = (weightedSum / totalWeight) * 100;
+    const totalScore = assessedWeight > 0 ? (weightedSum / assessedWeight) * 100 : 0;
     const catPct = {};
     [1, 2, 3, 4].forEach(cat => {
       catPct[cat] = catMax[cat] > 0 ? (catSums[cat] / catMax[cat]) * 100 : 0;
     });
 
     const alerts = [];
-    if ((scores.k1_2 || 0) >= 4) alerts.push({ text: "Bozulma Riski (Md. 4(1))", cls: "tag-danger" });
-    if ((scores.k2_4 || 0) >= 4) alerts.push({ text: "Tehlikeli Madde (Md. 16)", cls: "tag-danger" });
-    if ((scores.k1_4 || 0) >= 4) alerts.push({ text: "İçme Suyu Koruması (Md. 7(3))", cls: "tag-warn" });
-    if ((scores.k4_1 || 0) >= 4) alerts.push({ text: "Sınıraşan Etki (Md. 3/13)", cls: "tag-warn" });
+    if ((Number(scores.k1_2) || 0) >= 4) alerts.push({ text: "Bozulma Riski (Md. 4(1))", cls: "tag-danger" });
+    if ((Number(scores.k2_4) || 0) >= 4) alerts.push({ text: "Tehlikeli Madde (Md. 16)", cls: "tag-danger" });
+    if ((Number(scores.k1_4) || 0) >= 4) alerts.push({ text: "İçme Suyu Koruması (Md. 7(3))", cls: "tag-warn" });
+    if ((Number(scores.k4_1) || 0) >= 4) alerts.push({ text: "Sınıraşan Etki (Md. 3/13)", cls: "tag-warn" });
     if (alerts.length === 0) alerts.push({ text: "Kritik ihlal bayrağı yok", cls: "tag-ok" });
 
-    const filledCount = CRITERIA.filter(c => Number(scores[c.id]) > 0).length;
     const completenessPct = (filledCount / CRITERIA.length) * 100;
 
     return { totalScore, catPct, alerts, filledCount, completenessPct };

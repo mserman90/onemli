@@ -103,5 +103,7 @@ test("detectBasinName maps Turkish basin filenames to canonical basin names", ()
   assert.equal(detectBasinName("02_Batı Karadeniz Havzası_Cilt 2.pdf"), "Batı Karadeniz Havzası");
   assert.equal(detectBasinName("1 Sakarya Havzası Yerüstü Su Kütleleri Künyesi_1.pdf"), "Sakarya Havzası");
   assert.equal(detectBasinName("11281620 - ArasÇoruh KYP SÇD Kapsam Belirleme.pdf"), "Çoruh Havzası");
+  assert.equal(detectBasinName("Aras Havzası Raporu.pdf"), "Aras Havzası");
+  assert.equal(detectBasinName("Politika Geliştirme ve Uluslararası İlişkiler.docx"), null);
   assert.equal(detectBasinName("0._esvmavi_belge_kilavuzu_guncel.pdf"), null);
 });

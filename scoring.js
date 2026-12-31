@@ -301,7 +301,7 @@
     { name: "Fırat-Dicle Havzası", patterns: ["firat", "fırat", "dicle"] },
     { name: "Doğu Karadeniz Havzası", patterns: ["dogu karadeniz", "doğu karadeniz"] },
     { name: "Çoruh Havzası", patterns: ["coruh", "çoruh"] },
-    { name: "Aras Havzası", patterns: ["aras"] },
+    { name: "Aras Havzası", regex: /(?:^|[^a-z0-9])aras(?:coruh|[^a-z0-9]|$)/ },
     { name: "Van Gölü Havzası", patterns: ["van golu", "van gölü"] }
   ];
 
@@ -316,7 +316,9 @@
       .replace(/ö/g, "o")
       .replace(/ç/g, "c");
     for (const b of TURKISH_BASINS) {
-      if (b.patterns.some(p => norm.includes(p.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")))) {
+      if (b.regex) {
+        if (b.regex.test(norm)) return b.name;
+      } else if (b.patterns.some(p => norm.includes(p.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")))) {
         return b.name;
       }
     }

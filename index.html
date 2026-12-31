@@ -475,98 +475,70 @@
   </header>
 
   <div class="container">
-    <!-- 3 Adımlı Hızlı Başlangıç Şeridi -->
-    <div class="card no-print" style="padding:12px 18px; background:linear-gradient(90deg,#f0f9ff 0%,#f8fafc 100%); border-color:#bae6fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:0.86rem;">
-      <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
-        <span><strong style="color:var(--primary);">Adım 1:</strong> <em>Örnek 4 Havza Yükle</em> veya <em>+ Manuel Havza Ekle</em></span>
-        <span style="color:#94a3b8;">→</span>
-        <span><strong style="color:var(--primary);">Adım 2:</strong> Kriter puanlarını ve ağırlıklarını ayarlayın</span>
-        <span style="color:#94a3b8;">→</span>
-        <span><strong style="color:var(--primary);">Adım 3:</strong> Sıralamayı inceleyip <em>CSV / JSON / PDF</em> alın</span>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <span style="font-size:0.76rem; font-weight:700; color:var(--muted);">Senaryo:</span>
-        <select id="presetSelect" onchange="if(this.value && this.value !== 'custom') applyPreset(this.value)" style="padding:4px 8px; font-size:0.8rem; font-weight:600;">
-          <option value="balanced">Dengeli SÇD (Varsayılan)</option>
-          <option value="legal">Hukuki Zorunluluk Odaklı</option>
-          <option value="risk">Kirlilik ve Risk Odaklı</option>
-          <option value="econ">Ekonomik / Uygulanabilirlik</option>
-          <option value="drinking">İçme Suyu Koruması (Md. 7(3))</option>
-          <option value="groundwater">Kuraklık &amp; Yeraltı Suyu</option>
-          <option value="transboundary">Sınıraşan &amp; Kümülatif Etki</option>
-          <option value="natura">Korunan Alan / Sulak Alan</option>
-          <option value="custom" disabled>Özel (Manuel)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Birleşik Veri Kaynağı Paneli (Google Drive SYGM & Yerel Ağ M:\) -->
-    <div id="dataSourceCard" class="card no-print">
-      <div class="card-title">
-        <span>Veri Kaynağı Seçimi (İnternet / Google Drive &amp; Yerel Ağ M:\)</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+    <!-- Kompakt Veri Kaynağı ve Senaryo Çubuğu -->
+    <div id="dataSourceCard" class="card no-print" style="padding:14px 18px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <strong style="font-size:0.92rem; color:var(--primary-dark);">Veri Kaynağı:</strong>
           <button type="button" id="srcBtnDrive" class="btn btn-primary btn-sm" onclick="switchDataSource('drive')">☁️ Google Drive (SYGM)</button>
-          <button type="button" id="srcBtnLocal" class="btn btn-outline btn-sm" onclick="switchDataSource('local')">💾 Yerel Ağ / M:\</button>
-          <span id="envBadge" class="tag tag-ok" style="font-size:0.72rem;">Ortam kontrol ediliyor...</span>
+          <button type="button" id="srcBtnLocal" class="btn btn-outline btn-sm" onclick="switchDataSource('local')">💾 Yerel Ağ (M:\)</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--muted);">Senaryo:</span>
+          <select id="presetSelect" onchange="if(this.value && this.value !== 'custom') applyPreset(this.value)" style="padding:5px 10px; font-size:0.82rem; font-weight:600;">
+            <option value="balanced">Dengeli SÇD (Varsayılan)</option>
+            <option value="legal">Hukuki Zorunluluk Odaklı</option>
+            <option value="risk">Kirlilik ve Risk Odaklı</option>
+            <option value="econ">Ekonomik / Uygulanabilirlik</option>
+            <option value="drinking">İçme Suyu Koruması (Md. 7(3))</option>
+            <option value="groundwater">Kuraklık &amp; Yeraltı Suyu</option>
+            <option value="transboundary">Sınıraşan &amp; Kümülatif Etki</option>
+            <option value="natura">Korunan Alan / Sulak Alan</option>
+            <option value="custom" disabled>Özel (Manuel)</option>
+          </select>
         </div>
       </div>
 
-      <!-- Google Drive Paneli -->
-      <div id="sourcePanelDrive">
-        <div class="toolbar-grid">
-          <div>
-            <label class="field-label" for="driveFolderInput">Google Drive Klasör URL veya ID (Varsayılan: SYGM)</label>
-            <div class="path-row">
-              <input type="text" id="driveFolderInput" class="path-input" value="https://drive.google.com/drive/folders/19tlYdxRd11kXmrU1J7GJIqcA4FJwWSH7" placeholder="Drive klasör bağlantısı veya ID..." onkeydown="if(event.key==='Enter') analyzeDrive()" />
-              <input type="password" id="driveAuthInput" placeholder="API Anahtarı veya OAuth Token (opsiyonel)" style="min-width:230px;" title="Vercel'de GOOGLE_DRIVE_API_KEY tanımlıysa veya yerelde gdrive CLI bağlıysa boş bırakabilirsiniz" />
-              <button type="button" class="btn btn-outline" onclick="openDriveBrowserModal()">Drive Gözat</button>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
-            <div>
-              <label class="field-label" for="driveScanMode">Tarama Modu</label>
-              <select id="driveScanMode">
-                <option value="subfolders">Alt Klasörleri Ayrı Havza Olarak Tara</option>
-                <option value="single">Klasörü Tek Havza Olarak Tara</option>
-              </select>
-            </div>
-            <button type="button" id="analyzeDriveBtn" class="btn btn-primary" onclick="analyzeDrive()">Drive'dan Tara ve Puanla</button>
+      <!-- Google Drive Paneli (Basit 1-Tık) -->
+      <div id="sourcePanelDrive" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:0.85rem; color:var(--muted);">
+            <strong>SYGM</strong> Google Drive klasöründeki havza belgelerini otomatik tarar ve puanlar.
+          </span>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openDriveBrowserModal()">Klasör Seç</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleDriveAdvanced()">Ayarlar ▾</button>
+            <button type="button" id="analyzeDriveBtn" class="btn btn-primary" onclick="analyzeDrive()">SYGM Drive'ı Tara ve Puanla</button>
           </div>
         </div>
-        <div style="font-size:0.76rem; color:var(--muted); margin-top:8px;">
-          Hem internet üzerinden (Vercel) hem yerel ağdan çalışır. Vercel'de <code>GOOGLE_DRIVE_API_KEY</code> tanımlıysa veya yukarıya API Anahtarı / OAuth Token girildiyse doğrudan <strong>SYGM</strong> klasörünü tarar.
+        <div id="driveAdvancedWrap" style="display:none; margin-top:10px; padding:10px 12px; background:var(--surface-alt); border-radius:8px; border:1px solid var(--border);">
+          <div class="path-row">
+            <input type="text" id="driveFolderInput" class="path-input" value="https://drive.google.com/drive/folders/19tlYdxRd11kXmrU1J7GJIqcA4FJwWSH7" placeholder="Drive klasör URL veya ID..." onkeydown="if(event.key==='Enter') analyzeDrive()" />
+            <input type="password" id="driveAuthInput" placeholder="API Anahtarı / Token (opsiyonel)" style="min-width:210px;" />
+            <select id="driveScanMode">
+              <option value="subfolders">Alt Klasörleri Tara</option>
+              <option value="single">Tek Klasör Tara</option>
+            </select>
+          </div>
         </div>
       </div>
 
       <!-- Yerel Ağ / M: Sürücüsü Paneli -->
-      <div id="sourcePanelLocal" style="display:none;">
-        <div id="localUnavailableMsg" style="display:none; padding:12px 14px; border-radius:8px; background:var(--cat2-bg); color:var(--cat2); font-size:0.85rem;">
-          <strong>Yerel sunucu algılanmadı:</strong> Tarayıcılar güvenlik gereği internet üzerinden doğrudan yerel ağdaki <code>M:\</code> sürücüsüne erişemez. Yerel <code>M:\</code> klasörlerini taramak için projeyi bilgisayarınızda <code>Baslat.bat</code> (<code>server.ps1</code>) ile başlatın veya internet üzerinden <strong>Google Drive (SYGM)</strong> sekmesini kullanın.
+      <div id="sourcePanelLocal" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+        <div id="localUnavailableMsg" style="display:none; font-size:0.84rem; color:var(--cat2); background:var(--cat2-bg); padding:8px 12px; border-radius:8px;">
+          Yerel ağdaki <code>M:\</code> sürücüsü için bilgisayarınızda <code>Baslat.bat</code> dosyasını çalıştırın. İnternet üzerinden <strong>Google Drive (SYGM)</strong> sekmesini kullanabilirsiniz.
         </div>
         <div id="localControlsWrap">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span id="driveStatus" style="font-size:0.8rem; font-weight:600; color:var(--muted);">Bağlantı kontrol ediliyor...</span>
-          </div>
-          <div class="toolbar-grid">
-            <div>
-              <label class="field-label" for="pathInput">Yerel Klasör veya Dosya Yolu</label>
-              <div class="path-row">
-                <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar" onkeydown="if(event.key==='Enter') analyzePath()" />
-                <button type="button" class="btn btn-outline" onclick="pickNative('folder')">Klasör Seç</button>
-                <button type="button" class="btn btn-outline" onclick="pickNative('file')">Dosya Seç</button>
-                <button type="button" class="btn btn-outline" onclick="openBrowserModal()">Gözat</button>
-              </div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
-              <div>
-                <label class="field-label" for="scanMode">Tarama Modu</label>
-                <select id="scanMode">
-                  <option value="subfolders">Alt Klasörleri Ayrı Havza Olarak Tara</option>
-                  <option value="single">Tek Havza / Dosya Olarak Tara</option>
-                </select>
-              </div>
-              <button type="button" id="analyzeBtn" class="btn btn-primary" onclick="analyzePath()">M:\'den Tara ve Puanla</button>
-            </div>
+          <div class="path-row" style="align-items:center;">
+            <span id="driveStatus" style="font-size:0.78rem; font-weight:600; color:var(--muted);"></span>
+            <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar" onkeydown="if(event.key==='Enter') analyzePath()" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="pickNative('folder')">Klasör Seç</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openBrowserModal()">Gözat</button>
+            <select id="scanMode" style="padding:6px 8px; font-size:0.82rem;">
+              <option value="subfolders">Alt Klasörleri Tara</option>
+              <option value="single">Tek Klasör Tara</option>
+            </select>
+            <button type="button" id="analyzeBtn" class="btn btn-primary" onclick="analyzePath()">M:\'den Tara ve Puanla</button>
           </div>
         </div>
       </div>
@@ -1313,6 +1285,11 @@
       renderAll();
     }
 
+    function toggleDriveAdvanced() {
+      const el = document.getElementById("driveAdvancedWrap");
+      if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
     function switchDataSource(src) {
       const isDrive = src === "drive";
       document.getElementById("sourcePanelDrive").style.display = isDrive ? "block" : "none";
@@ -1497,7 +1474,7 @@
         showToast("Drive analizi sırasında hata: " + e.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Drive'dan Tara ve Puanla";
+        btn.textContent = "SYGM Drive'ı Tara ve Puanla";
       }
     }
 

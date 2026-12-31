@@ -8,7 +8,8 @@ const {
   getRecommendedMeasures,
   calcBasinMetrics,
   computeSensitivityMatrix,
-  scoreTextByCriteria
+  scoreTextByCriteria,
+  detectBasinName
 } = require("../scoring.js");
 
 test("default weights sum to 100 across 16 criteria", () => {
@@ -96,4 +97,11 @@ test("scoreTextByCriteria extracts hits, respects negation, and leaves unmatched
   assert.ok(res.scores.k2_2 >= 2);
   assert.equal(res.scores.k1_2, 0);
   assert.equal(res.scores.k3_4, null);
+});
+
+test("detectBasinName maps Turkish basin filenames to canonical basin names", () => {
+  assert.equal(detectBasinName("02_Batı Karadeniz Havzası_Cilt 2.pdf"), "Batı Karadeniz Havzası");
+  assert.equal(detectBasinName("1 Sakarya Havzası Yerüstü Su Kütleleri Künyesi_1.pdf"), "Sakarya Havzası");
+  assert.equal(detectBasinName("11281620 - ArasÇoruh KYP SÇD Kapsam Belirleme.pdf"), "Çoruh Havzası");
+  assert.equal(detectBasinName("0._esvmavi_belge_kilavuzu_guncel.pdf"), null);
 });

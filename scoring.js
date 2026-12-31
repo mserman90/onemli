@@ -278,17 +278,65 @@
     return { scores, evidences, matchCounts };
   }
 
+  const TURKISH_BASINS = [
+    { name: "Meriç-Ergene Havzası", patterns: ["meric", "meriç", "ergene"] },
+    { name: "Marmara Havzası", patterns: ["marmara"] },
+    { name: "Susurluk Havzası", patterns: ["susurluk"] },
+    { name: "Kuzey Ege Havzası", patterns: ["kuzey ege"] },
+    { name: "Gediz Havzası", patterns: ["gediz"] },
+    { name: "Küçük Menderes Havzası", patterns: ["kucuk menderes", "küçük menderes"] },
+    { name: "Büyük Menderes Havzası", patterns: ["buyuk menderes", "büyük menderes"] },
+    { name: "Batı Akdeniz Havzası", patterns: ["bati akdeniz", "batı akdeniz"] },
+    { name: "Antalya Havzası", patterns: ["antalya"] },
+    { name: "Burdur Havzası", patterns: ["burdur"] },
+    { name: "Akarçay Havzası", patterns: ["akarcay", "akarçay"] },
+    { name: "Sakarya Havzası", patterns: ["sakarya"] },
+    { name: "Batı Karadeniz Havzası", patterns: ["bati karadeniz", "batı karadeniz"] },
+    { name: "Yeşilırmak Havzası", patterns: ["yesilirmak", "yeşilırmak"] },
+    { name: "Kızılırmak Havzası", patterns: ["kizilirmak", "kızılırmak"] },
+    { name: "Konya Kapalı Havzası", patterns: ["konya"] },
+    { name: "Doğu Akdeniz Havzası", patterns: ["dogu akdeniz", "doğu akdeniz"] },
+    { name: "Seyhan Havzası", patterns: ["seyhan"] },
+    { name: "Asi Havzası", patterns: ["asi havza", "asi nehri", "asi kyp", "asi nhyp"] },
+    { name: "Ceyhan Havzası", patterns: ["ceyhan"] },
+    { name: "Fırat-Dicle Havzası", patterns: ["firat", "fırat", "dicle"] },
+    { name: "Doğu Karadeniz Havzası", patterns: ["dogu karadeniz", "doğu karadeniz"] },
+    { name: "Çoruh Havzası", patterns: ["coruh", "çoruh"] },
+    { name: "Aras Havzası", patterns: ["aras"] },
+    { name: "Van Gölü Havzası", patterns: ["van golu", "van gölü"] }
+  ];
+
+  function detectBasinName(fileName) {
+    const norm = String(fileName || "")
+      .toLowerCase()
+      .replace(/ı/g, "i")
+      .replace(/İ/g, "i")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c");
+    for (const b of TURKISH_BASINS) {
+      if (b.patterns.some(p => norm.includes(p.replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")))) {
+        return b.name;
+      }
+    }
+    return null;
+  }
+
   return {
     CATEGORIES,
     CRITERIA,
     CRITERIA_KEYWORDS,
     PRESET_LABELS,
+    TURKISH_BASINS,
     computeDefaultWeights,
     computeNormalizedWeights,
     computePresetWeights,
     getRecommendedMeasures,
     calcBasinMetrics,
     computeSensitivityMatrix,
-    scoreTextByCriteria
+    scoreTextByCriteria,
+    detectBasinName
   };
 }));

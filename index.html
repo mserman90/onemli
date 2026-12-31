@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SÇD (2000/60/EC) Havza Önceliklendirme ve Karar Destek Sistemi</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0369a1;
+      --primary-dark: #0c4a6e;
+      --primary-light: #e0f2fe;
+      --cat1: #0f766e;
+      --cat1-bg: #ccfbf1;
+      --cat2: #b45309;
+      --cat2-bg: #fef3c7;
+      --cat3: #4338ca;
+      --cat3-bg: #e0e7ff;
+      --cat4: #0369a1;
+      --cat4-bg: #e0f2fe;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0f766e 100%);
+      color: #fff;
+      padding: 20px 28px;
+      box-shadow: 0 4px 20px rgba(12, 74, 110, 0.25);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 22px auto;
+      padding: 0 20px 48px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-header { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn-header:hover { background: rgba(255,255,255,0.26); }
+    .btn-danger-outline { background: transparent; border-color: #fecaca; color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+    @media (max-width: 900px) {
+      .toolbar-grid { grid-template-columns: 1fr; }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .path-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+    .path-input { flex: 1; min-width: 240px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Winner Banner */
+    .winner-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 2px solid #0284c7;
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 850px) {
+      .winner-card { grid-template-columns: 1fr; }
+    }
+    .winner-badge {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .winner-name {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .winner-score-box {
+      text-align: right;
+    }
+    .winner-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1;
+    }
+    .winner-score span { font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+    .mini-bars {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mini-bar-item { font-size: 0.8rem; }
+    .mini-bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; font-weight: 600; }
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr.rank-1 { background: #f0f9ff; }
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    tr.rank-1 .rank-pill { background: #0284c7; color: #fff; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin: 2px 2px 0 0;
+    }
+    .tag-danger { background: var(--danger-bg); color: var(--danger); }
+    .tag-warn { background: var(--cat2-bg); color: var(--cat2); }
+    .tag-ok { background: var(--success-bg); color: var(--success); }
+
+    /* Criteria Accordion/Grid */
+    .cat-header {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      margin: 14px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    .cat-1 { background: var(--cat1-bg); color: var(--cat1); }
+    .cat-2 { background: var(--cat2-bg); color: var(--cat2); }
+    .cat-3 { background: var(--cat3-bg); color: var(--cat3); }
+    .cat-4 { background: var(--cat4-bg); color: var(--cat4); }
+
+    .crit-row {
+      display: grid;
+      grid-template-columns: 2.2fr 0.7fr 1.6fr;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #fff;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .crit-row { grid-template-columns: 1fr; }
+    }
+    .crit-name { font-weight: 700; font-size: 0.92rem; }
+    .crit-legal {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+    .crit-desc { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .crit-evidence {
+      font-size: 0.76rem;
+      color: #334155;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      padding: 4px 8px;
+      margin-top: 6px;
+      border-radius: 4px;
+    }
+    .score-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-control input[type="range"] { flex: 1; }
+    .score-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+    }
+
+    /* Browser modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .browser-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .browser-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .browser-item:last-child { border-bottom: none; }
+    .browser-item:hover { background: var(--surface-alt); }
+    .browser-item.selected { background: var(--primary-light); font-weight: 600; }
+
+    .status-toast {
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      margin-top: 10px;
+      display: none;
+    }
+    .status-toast.show { display: block; }
+    .status-toast.error { background: var(--danger-bg); color: var(--danger); }
+
+    footer {
+      max-width: 1400px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--primary); }
+
+    @media print {
+      header .header-actions, .no-print, .tabs { display: none !important; }
+      .tab-panel { display: block !important; }
+      body { background: #fff; }
+      .card, .winner-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>SÇD (2000/60/EC) Havza Önceliklendirme Sistemi</h1>
+        <p>M: sürücüsündeki klasör veya dosyaları tarayarak 4 ana başlık / 16 hukuki kritere göre objektif en öncelikli havza seçimi</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-header" href="/kilavuz" target="_blank" style="text-decoration:none;">Akademik Makale / Kılavuz (PDF)</a>
+        <button class="btn btn-header" onclick="loadDemoData()">Örnek 4 Havza Yükle</button>
+        <button class="btn btn-header" onclick="exportCSV()">CSV İndir</button>
+        <button class="btn btn-header" onclick="exportJSON()">JSON İndir</button>
+        <button class="btn btn-header" onclick="window.print()">Rapor Yazdır / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- M: Sürücüsü Seçim Paneli -->
+    <div class="card no-print">
+      <div class="card-title">
+        <span>1. Havza Klasörü veya Dosyası Seçimi (M: Sürücüsü)</span>
+        <span id="driveStatus" style="font-size:0.8rem; color:var(--muted); font-weight:500;">Sürücü kontrol ediliyor...</span>
+      </div>
+      <div class="toolbar-grid">
+        <div>
+          <label class="field-label" for="pathInput">Seçili Klasör / Dosya Yolu</label>
+          <div class="path-row">
+            <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar veya M:\Raporlar\HavzaA.csv" />
+            <button class="btn btn-outline" onclick="openBrowserModal()">M: Gözat</button>
+            <button class="btn btn-outline" onclick="pickNative('folder')">Klasör Seç...</button>
+            <button class="btn btn-outline" onclick="pickNative('file')">Dosya Seç...</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="scanMode">Tarama Modu</label>
+          <div class="path-row">
+            <select id="scanMode">
+              <option value="single">Tek Havza (Klasör / Dosya)</option>
+              <option value="subfolders">Alt Klasörleri Ayrı Havza Olarak Tara</option>
+            </select>
+            <button class="btn btn-primary" id="analyzeBtn" onclick="analyzePath()">Tara ve Puanla</button>
+          </div>
+        </div>
+      </div>
+      <div id="statusToast" class="status-toast"></div>
+    </div>
+
+    <!-- Sekmeler -->
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('ranking', this)">Sıralama ve En Öncelikli Havza</button>
+      <button class="tab-btn" onclick="switchTab('scoring', this)">Havza Kriter Puanlaması ve Kanıtlar</button>
+      <button class="tab-btn" onclick="switchTab('weights', this)">Kriter Ağırlıkları (Toplam %100)</button>
+    </div>
+
+    <!-- SEKME 1: Sıralama -->
+    <div id="tab-ranking" class="tab-panel active">
+      <div id="winnerContainer"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Havza Öncelik Sıralaması</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="addManualBasin()">+ Manuel Havza Ekle</button>
+            <button class="btn btn-danger-outline btn-sm" onclick="clearBasins()">Listeyi Temizle</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:52px;">Sıra</th>
+                <th>Havza Adı / Kaynak</th>
+                <th>1. Hukuki</th>
+                <th>2. Durum/Risk</th>
+                <th>3. Ekonomik</th>
+                <th>4. Mekânsal</th>
+                <th>Toplam Puan</th>
+                <th>Hukuki Taban / Uyarılar</th>
+                <th class="no-print" style="width:140px;">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody">
+              <tr>
+                <td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">
+                  Henüz havza eklenmedi. Yukarıdan <strong>M:</strong> sürücüsünde bir klasör/dosya seçip <strong>Tara ve Puanla</strong> butonuna basın veya <strong>Örnek 4 Havza Yükle</strong> ile deneyin.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEKME 2: Kriter Puanlama -->
+    <div id="tab-scoring" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Seçili Havzanın 16 SÇD Kriterine Göre Değerlendirmesi (0–5 Puan)</span>
+          <select id="activeBasinSelect" onchange="renderScoringForm()" style="min-width:240px;"></select>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+          Otomatik dosya taramasından gelen taslak puanlar aşağıda kanıtlarıyla gösterilir. Uzman değerlendirmesiyle herhangi bir puanı 0 (yok/düşük) ile 5 (çok yüksek öncelik/acil) arasında güncelleyebilirsiniz; sıralama anlık olarak yeniden hesaplanır.
+        </p>
+        <div id="scoringContainer"></div>
+      </div>
+    </div>
+
+    <!-- SEKME 3: Ağırlıklar -->
+    <div id="tab-weights" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Objektif Ağırlıklandırma Yapısı (2000/60/EC)</span>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span id="weightSumBadge" class="tag tag-ok">Toplam: %100</span>
+            <button class="btn btn-primary btn-sm" onclick="normalizeWeights()">%100'e Normalize Et</button>
+            <button class="btn btn-outline btn-sm" onclick="resetWeights()">Varsayılanlara Sıfırla</button>
+          </div>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+          SÇD uyarınca <strong>1. Hukuki Zorunluluk</strong> ve <strong>2. Durum, Risk ve Baskı–Etki</strong> kriterleri varsayılan olarak en yüksek ağırlığa sahiptir. Toplam puan hesaplanırken ağırlıklar otomatik olarak normalize edilir.
+        </p>
+        <div id="weightsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="card" style="background:var(--surface-alt); box-shadow:none;">
+      <strong>Kaynakça:</strong><br/>
+      • European Commission. (2024). <em>Water Framework Directive</em>. Directorate-General for Environment. Erişim tarihi: 31 Aralık 2026, <a href="https://environment.ec.europa.eu/topics/water/water-framework-directive_en" target="_blank">environment.ec.europa.eu</a><br/>
+      • European Parliament &amp; Council. (2000). <em>Directive 2000/60/EC of the European Parliament and of the Council of 23 October 2000 establishing a framework for Community action in the field of water policy</em> (OJ L 327, 22.12.2000, pp. 1–73). EUR-Lex. <a href="https://eur-lex.europa.eu/eli/dir/2000/60/oj/eng" target="_blank">eur-lex.europa.eu</a>
+    </div>
+  </footer>
+
+  <!-- M: Tarayıcı Modal -->
+  <div class="modal-backdrop" id="browserModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>M: Sürücüsü Klasör / Dosya Tarayıcısı</span>
+        <button class="btn btn-outline btn-sm" onclick="closeBrowserModal()">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="browseDir('M:\\')">M:\</button>
+          <button class="btn btn-outline btn-sm" id="btnParentDir" onclick="goParentDir()">↑ Üst Klasör</button>
+          <span id="browserCurrentPath" style="font-size:0.84rem; font-weight:700; color:var(--primary-dark);"></span>
+        </div>
+        <div id="browserList" class="browser-list"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="browserSelectionInfo" style="font-size:0.82rem; color:var(--muted);">Bir klasöre çift tıklayın veya seçip onaylayın.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="closeBrowserModal()">İptal</button>
+          <button class="btn btn-primary" onclick="confirmBrowserSelection()">Bu Yolu Seç</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = {
+      1: { name: "1. Hukuki Zorunluluk ve Statü Kriterleri", color: "#0f766e", cls: "cat-1" },
+      2: { name: "2. Durum, Risk ve Baskı–Etki Kriterleri", color: "#b45309", cls: "cat-2" },
+      3: { name: "3. Ekonomik, Teknik ve Uygulanabilirlik Kriterleri", color: "#4338ca", cls: "cat-3" },
+      4: { name: "4. Mekânsal, Havza Ölçekli ve Sınıraşan Kriterler", color: "#0369a1", cls: "cat-4" }
+    };
+
+    const CRITERIA = [
+      { id: "k1_1", cat: 1, defaultWeight: 8, name: "Temel Tedbirler ve AB/TR Mevzuatına Uyum", legal: "AB: SÇD Md. 11(3)(a), Ek VI A, 91/271/EEC, 91/676/EEC, 2006/7/EC | TR: KAAY, Nitrat Yön., SKKY, Yüzme Suyu Yön.", desc: "Kentsel Atıksu, Nitrat, İçme Suyu, Yüzme Suyu ve SKKY deşarj standartlarından doğan yükümlülüklerin eksiksiz uygulanması (pazarlık konusu yapılmayan asgari taban)." },
+      { id: "k1_2", cat: 1, defaultWeight: 10, name: "Bozulmanın Önlenmesi (Non-Deterioration)", legal: "AB: SÇD Md. 4(1) | TR: Yerüstü Su Kalitesi Yön. (YSKY), Havza Koruma ve YP Yön.", desc: "Mevcut durumun kötüleşmesini engellemek bağlayıcıdır; iyi veya yüksek durumdaki kütlelerin korunması, bozulmuş kütlelerin iyileştirilmesinden önce gelir." },
+      { id: "k1_3", cat: 1, defaultWeight: 8, name: "Korunan Alan Hedefleri ve Sulak Alanlar", legal: "AB: SÇD Md. 4(1)(c), Md. 6, Ek IV, 92/43/EEC, 2009/147/EC | TR: Sulak Alanların Korunması Yön., 2873 s. Kanun", desc: "İçme suyu temin, ekonomik sucul tür, yüzme suyu, besin maddelerine duyarlı alanlar, sulak alanlar ve Natura 2000 alanlarının özel mevzuat hedefleri." },
+      { id: "k1_4", cat: 1, defaultWeight: 7, name: "İçme Suyu Kütlelerinin Özel Koruması", legal: "AB: SÇD Md. 7(3), (EU) 2020/2184 | TR: İçme-Kullanma Suyu Havzalarının Korunması Yön.", desc: "İnsan tüketimi için su çekilen veya planlanan kütlelerde arıtma düzeyini azaltacak şekilde kalite bozulmasının ve koruma bandı ihlallerinin önlenmesi." },
+
+      { id: "k2_1", cat: 2, defaultWeight: 9, name: "Mevcut Durum Sınıflandırması ve İzleme", legal: "AB: SÇD Md. 5, Ek V | TR: Yüzeysel ve Yeraltı Sularının İzlenmesine Dair Yön., YSKY", desc: "Yüzeysel sularda ekolojik ve kimyasal durum; yeraltı sularında miktar ve kimyasal durumun mevcut izleme seviyesi." },
+      { id: "k2_2", cat: 2, defaultWeight: 9, name: "Hedefe Ulaşamama Riski", legal: "AB: SÇD Md. 5, Ek II | TR: Nehir Havza Yönetim Planı (NHYP) Teknik Usuller", desc: "İyi durumun altında olan veya planlama dönemi sonuna (ör. 2027) kadar hedefe ulaşamayacağı öngörülen risk altındaki kütleler." },
+      { id: "k2_3", cat: 2, defaultWeight: 8, name: "Baskının Türü, Büyüklüğü ve Kaynağı", legal: "AB: SÇD Md. 5, Ek II, 2010/75/EU (IED) | TR: SKKY, BEKRA, Sanayi Kaynaklı Kirlilik Yön.", desc: "Noktasal/yayılı kirlilik, hidromorfolojik değişimler ve su çekimi baskılarının şiddeti; kaynakta kontrol (IED/BEKRA) önceliklidir." },
+      { id: "k2_4", cat: 2, defaultWeight: 8, name: "Öncelikli Maddeler ve Tehlikeli Öncelikli Maddeler", legal: "AB: SÇD Md. 4(1)(a)(iv), Md. 16, 2008/105/EC | TR: YSKY (EK-5), Tehlikeli Maddeler Tebliği", desc: "Öncelikli maddelerin Çevre Kalite Standartlarına (ÇKS/EQS) uyumu; tehlikeli öncelikli maddelerin emisyon, deşarj ve kayıplarının durdurulması." },
+      { id: "k2_5", cat: 2, defaultWeight: 6, name: "Yeraltı Sularında Kirlilik Eğiliminin Tersine Çevrilmesi", legal: "AB: SÇD Md. 4(1)(b)(iii), 2006/118/EC | TR: Yeraltı Sularının Kirlenmeye Karşı Korunması Yön., 167 s. Kanun", desc: "Yeraltı sularında belirgin ve sürekli artış eğilimlerinin (nitrat, tuzlanma vb.) tespit edilerek tersine çevrilmesi (trend reversal)." },
+
+      { id: "k3_1", cat: 3, defaultWeight: 5, name: "Maliyet-Etkinlik Analizi", legal: "AB: SÇD Md. 11, Ek III | TR: Havza Yönetim Planı Tedbirler Programı", desc: "Aynı çevresel/ekolojik kazanımı en düşük toplam maliyetle sağlayan tedbirler programı kombinasyonunun seçilmesi." },
+      { id: "k3_2", cat: 3, defaultWeight: 4, name: "Maliyetlerin Geri Kazanılması ve Kirleten Öder İlkesi", legal: "AB: SÇD Md. 9 | TR: 2872 s. Çevre Kanunu, 2560/5216/5393 s. Kanunlar (Su Tarifesi)", desc: "Çevresel ve kaynak maliyetleri dâhil geri kazanım, verimli su fiyatlandırması ve 2872 sayılı Kanun kapsamında kirleten öder ilkesi." },
+      { id: "k3_3", cat: 3, defaultWeight: 4, name: "Teknik Uygulanabilirlik ve Doğal Koşullar", legal: "AB: SÇD Md. 4(4)-(5) | TR: YSKY İstisna ve Süre Uzatımı Hükümleri", desc: "Teknik imkânsızlık veya doğal iyileşme süresinin planlama dönemini aşması hâlinde süre uzatımı / düşük hedef gerekçelendirmesi." },
+      { id: "k3_4", cat: 3, defaultWeight: 4, name: "Orantısız Maliyet", legal: "AB: SÇD Md. 4(4)-(5) | TR: YSKY Ekonomik Analiz ve İstisna Hükümleri", desc: "Tedbir maliyetinin çevresel ve sosyo-ekonomik faydalara kıyasla orantısız yüksek olması hâlinde muafiyet değerlendirmesi." },
+      { id: "k3_5", cat: 3, defaultWeight: 3, name: "Üstün Kamu Yararı, Taşkın ve Yeni Modifikasyonlar", legal: "AB: SÇD Md. 4(7), 2007/60/EC (Taşkın) | TR: ÇED Yön., Taşkın Yönetim Planları", desc: "Sürdürülebilir kalkınma/üstün kamu yararı, taşkın/kuraklık yönetimi ve ÇED kapsamında daha iyi çevresel alternatif olmaması şartıyla istisna işletilmesi." },
+
+      { id: "k4_1", cat: 4, defaultWeight: 3, name: "Sınıraşan Etki ve Uluslararası Koordinasyon", legal: "AB: SÇD Md. 3, Md. 13 | TR: İkili/Çok Taraflı Sınıraşan Su Anlaşmaları", desc: "Uluslararası nehir havzalarında komşu ülke su kütlelerini etkileyen tedbirlerin ortak planlanması ve koordinasyonu." },
+      { id: "k4_2", cat: 4, defaultWeight: 4, name: "Kümülatif Etki ve Odak Alt Havza Yaklaşımı", legal: "AB: SÇD Md. 11, Ek VII | TR: Ulusal Su Planı, 25 Nehir Havzası Yönetim Planları", desc: "Aşağı havza, göl, geçiş ve kıyı suları üzerindeki birikimli etkiler ile baskıların yoğunlaştığı odak alt havzaların önceliklendirilmesi." }
+    ];
+
+    let weights = {};
+    let basins = [];
+    let browserState = { currentPath: "M:\\", parentPath: "", selectedPath: "M:\\" };
+
+    const WEIGHTS_STORAGE_KEY = "scd_havza_custom_weights_v1";
+
+    function loadSavedWeights() {
+      weights = {};
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(WEIGHTS_STORAGE_KEY) || "null");
+      } catch (e) { saved = null; }
+      CRITERIA.forEach(c => {
+        const v = (saved && typeof saved[c.id] === "number" && saved[c.id] >= 0) ? saved[c.id] : c.defaultWeight;
+        weights[c.id] = v;
+      });
+    }
+
+    function saveWeights() {
+      try { localStorage.setItem(WEIGHTS_STORAGE_KEY, JSON.stringify(weights)); } catch (e) {}
+    }
+
+    function resetWeights() {
+      weights = {};
+      CRITERIA.forEach(c => weights[c.id] = c.defaultWeight);
+      saveWeights();
+      renderWeightsForm();
+      renderAll();
+      showToast("Ağırlıklar varsayılan SÇD değerlerine sıfırlandı.");
+    }
+
+    function normalizeWeights() {
+      const total = CRITERIA.reduce((a, c) => a + (Number(weights[c.id]) || 0), 0);
+      if (total <= 0) {
+        showToast("Normalize etmek için en az bir ağırlık 0'dan büyük olmalıdır.", true);
+        return;
+      }
+      let running = 0;
+      CRITERIA.forEach((c, idx) => {
+        if (idx === CRITERIA.length - 1) {
+          weights[c.id] = Math.max(0, Math.round((100 - running) * 10) / 10);
+        } else {
+          const nw = Math.round(((Number(weights[c.id]) || 0) / total) * 1000) / 10;
+          weights[c.id] = nw;
+          running += nw;
+        }
+      });
+      saveWeights();
+      renderWeightsForm();
+      renderAll();
+      showToast("Ağırlıklar toplam %100 olacak şekilde normalize edildi.");
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.className = "status-toast show" + (isError ? " error" : "");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+      if (name === "scoring") renderScoringForm();
+      if (name === "weights") renderWeightsForm();
+    }
+
+    function calcBasinMetrics(basin) {
+      const totalWeight = CRITERIA.reduce((acc, c) => acc + (Number(weights[c.id]) || 0), 0) || 1;
+      let weightedSum = 0;
+      const catSums = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const catMax = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+      CRITERIA.forEach(c => {
+        const w = Number(weights[c.id]) || 0;
+        const s = Math.max(0, Math.min(5, Number(basin.scores[c.id]) || 0));
+        weightedSum += (s / 5) * w;
+        catSums[c.cat] += (s / 5) * w;
+        catMax[c.cat] += w;
+      });
+
+      const totalScore = (weightedSum / totalWeight) * 100;
+      const catPct = {};
+      [1, 2, 3, 4].forEach(cat => {
+        catPct[cat] = catMax[cat] > 0 ? (catSums[cat] / catMax[cat]) * 100 : 0;
+      });
+
+      const alerts = [];
+      if ((basin.scores.k1_2 || 0) >= 4) alerts.push({ text: "Bozulma Riski (Md. 4(1))", cls: "tag-danger" });
+      if ((basin.scores.k2_4 || 0) >= 4) alerts.push({ text: "Tehlikeli Madde (Md. 16)", cls: "tag-danger" });
+      if ((basin.scores.k1_4 || 0) >= 4) alerts.push({ text: "İçme Suyu Koruması (Md. 7(3))", cls: "tag-warn" });
+      if ((basin.scores.k4_1 || 0) >= 4) alerts.push({ text: "Sınıraşan Etki (Md. 3/13)", cls: "tag-warn" });
+      if (alerts.length === 0) alerts.push({ text: "Kritik ihlal bayrağı yok", cls: "tag-ok" });
+
+      return { totalScore, catPct, alerts };
+    }
+
+    function renderAll() {
+      const enriched = basins.map((b, idx) => ({ basin: b, idx, metrics: calcBasinMetrics(b) }))
+        .sort((a, b) => b.metrics.totalScore - a.metrics.totalScore);
+
+      // Winner Banner
+      const winnerBox = document.getElementById("winnerContainer");
+      if (enriched.length > 0) {
+        const w = enriched[0];
+        winnerBox.innerHTML = `
+          <div class="winner-card">
+            <div>
+              <span class="winner-badge">★ En Öncelikli Havza (Objektif Seçim)</span>
+              <h2 class="winner-name">${escapeHtml(w.basin.name)}</h2>
+              <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+                Kaynak: ${escapeHtml(w.basin.path || "Manuel giriş")}
+                ${w.basin.filesAnalyzed !== undefined ? ` • İncelenen dosya: ${w.basin.filesAnalyzed}/${w.basin.totalFilesFound}` : ""}
+              </div>
+              <div style="margin-top:8px;">
+                ${w.metrics.alerts.map(a => `<span class="tag ${a.cls}">${a.text}</span>`).join("")}
+              </div>
+              <div class="mini-bars">
+                ${[1,2,3,4].map(cat => `
+                  <div class="mini-bar-item">
+                    <div class="mini-bar-head"><span>${CATEGORIES[cat].name.split(" ").slice(0,2).join(" ")}</span><span>%${w.metrics.catPct[cat].toFixed(1)}</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${w.metrics.catPct[cat]}%; background:${CATEGORIES[cat].color};"></div></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="winner-score-box">
+              <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:4px;">Ağırlıklı Öncelik Puanı</div>
+              <div class="winner-score">${w.metrics.totalScore.toFixed(1)}<span> / 100</span></div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">${enriched.length} havza arasından 1. sırada</div>
+            </div>
+          </div>`;
+      } else {
+        winnerBox.innerHTML = "";
+      }
+
+      // Ranking Table
+      const tbody = document.getElementById("rankingBody");
+      if (enriched.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. Yukarıdan <strong>M:</strong> sürücüsünde bir klasör/dosya seçip <strong>Tara ve Puanla</strong> butonuna basın veya <strong>Örnek 4 Havza Yükle</strong> ile deneyin.</td></tr>`;
+      } else {
+        tbody.innerHTML = enriched.map((item, rank) => `
+          <tr class="${rank === 0 ? "rank-1" : ""}">
+            <td><span class="rank-pill">${rank + 1}</span></td>
+            <td>
+              <strong>${escapeHtml(item.basin.name)}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(item.basin.path || "Manuel")}</div>
+            </td>
+            <td>%${item.metrics.catPct[1].toFixed(1)}</td>
+            <td>%${item.metrics.catPct[2].toFixed(1)}</td>
+            <td>%${item.metrics.catPct[3].toFixed(1)}</td>
+            <td>%${item.metrics.catPct[4].toFixed(1)}</td>
+            <td><strong style="font-size:1rem; color:var(--primary-dark);">${item.metrics.totalScore.toFixed(1)}</strong></td>
+            <td>${item.metrics.alerts.map(a => `<span class="tag ${a.cls}">${a.text}</span>`).join("")}</td>
+            <td class="no-print">
+              <button class="btn btn-outline btn-sm" onclick="editBasin(${item.idx})">Puanla</button>
+              <button class="btn btn-danger-outline btn-sm" onclick="removeBasin(${item.idx})">Sil</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      // Select dropdown
+      const sel = document.getElementById("activeBasinSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = basins.map((b, i) => `<option value="${i}">${escapeHtml(b.name)}</option>`).join("");
+      if (prevVal !== "" && basins[prevVal]) sel.value = prevVal;
+    }
+
+    function editBasin(idx) {
+      document.getElementById("activeBasinSelect").value = String(idx);
+      const tabBtn = document.querySelectorAll(".tab-btn")[1];
+      switchTab("scoring", tabBtn);
+    }
+
+    function removeBasin(idx) {
+      basins.splice(idx, 1);
+      renderAll();
+      renderScoringForm();
+    }
+
+    function clearBasins() {
+      basins = [];
+      renderAll();
+      renderScoringForm();
+    }
+
+    function addManualBasin() {
+      const name = prompt("Havza / Alt Havza adını girin:");
+      if (!name) return;
+      const scores = {};
+      const evidences = {};
+      CRITERIA.forEach(c => { scores[c.id] = 0; evidences[c.id] = "Manuel uzman girişi"; });
+      basins.push({ name: name.trim(), path: "Manuel giriş", scores, evidences });
+      renderAll();
+      editBasin(basins.length - 1);
+    }
+
+    function renderScoringForm() {
+      const container = document.getElementById("scoringContainer");
+      const sel = document.getElementById("activeBasinSelect");
+      const idx = Number(sel.value);
+      if (basins.length === 0 || !basins[idx]) {
+        container.innerHTML = `<div style="padding:20px; color:var(--muted); text-align:center;">Önce bir havza ekleyin veya M: sürücüsünden tarayın.</div>`;
+        return;
+      }
+      const b = basins[idx];
+      let html = "";
+      [1,2,3,4].forEach(cat => {
+        html += `<div class="cat-header ${CATEGORIES[cat].cls}"><span>${CATEGORIES[cat].name}</span></div>`;
+        CRITERIA.filter(c => c.cat === cat).forEach(c => {
+          const val = Number(b.scores[c.id]) || 0;
+          const ev = (b.evidences && b.evidences[c.id]) ? b.evidences[c.id] : "";
+          html += `
+            <div class="crit-row">
+              <div>
+                <div class="crit-name">${c.name}<span class="crit-legal">${c.legal}</span></div>
+                <div class="crit-desc">${c.desc}</div>
+                ${ev ? `<div class="crit-evidence"><strong>Kanıt:</strong> ${escapeHtml(ev)}</div>` : ""}
+              </div>
+              <div style="font-size:0.8rem; color:var(--muted); text-align:center;">
+                Ağırlık<br/><strong style="color:var(--text); font-size:0.95rem;">${weights[c.id]}</strong>
+              </div>
+              <div class="score-control">
+                <span style="font-size:0.75rem; color:var(--muted);">0</span>
+                <input type="range" min="0" max="5" step="1" value="${val}"
+                  oninput="updateScore(${idx}, '${c.id}', this.value, this.nextElementSibling)" />
+                <span class="score-val">${val}</span>
+              </div>
+            </div>`;
+        });
+      });
+      container.innerHTML = html;
+    }
+
+    function updateScore(basinIdx, critId, val, labelEl) {
+      basins[basinIdx].scores[critId] = Number(val);
+      if (labelEl) labelEl.textContent = val;
+      renderAll();
+    }
+
+    function renderWeightsForm() {
+      const container = document.getElementById("weightsContainer");
+      const totalAll = CRITERIA.reduce((a, c) => a + (Number(weights[c.id]) || 0), 0) || 1;
+      let sum = 0;
+      let html = "";
+      [1,2,3,4].forEach(cat => {
+        const catTotal = CRITERIA.filter(c => c.cat === cat).reduce((a,c) => a + (Number(weights[c.id])||0), 0);
+        const catEff = ((catTotal / totalAll) * 100).toFixed(1);
+        html += `<div class="cat-header ${CATEGORIES[cat].cls}"><span>${CATEGORIES[cat].name}</span><span>Bölüm: ${catTotal.toFixed(1)} (Etkin: %${catEff})</span></div>`;
+        CRITERIA.filter(c => c.cat === cat).forEach(c => {
+          const w = Number(weights[c.id]) || 0;
+          const eff = ((w / totalAll) * 100).toFixed(1);
+          sum += w;
+          html += `
+            <div class="crit-row" style="grid-template-columns: 2.2fr 1.3fr;">
+              <div>
+                <div class="crit-name">${c.name}<span class="crit-legal">${c.legal}</span></div>
+              </div>
+              <div class="score-control">
+                <input type="range" min="0" max="30" step="0.5" value="${w}"
+                  oninput="updateWeight('${c.id}', this.value)" />
+                <input type="number" min="0" max="100" step="0.5" value="${w}"
+                  style="width:68px; text-align:center; padding:5px 6px; font-weight:700;"
+                  onchange="updateWeight('${c.id}', this.value)" />
+                <span style="min-width:56px; font-size:0.78rem; color:var(--muted); text-align:right;">(%${eff})</span>
+              </div>
+            </div>`;
+        });
+      });
+      container.innerHTML = html;
+      const badge = document.getElementById("weightSumBadge");
+      const roundedSum = Math.round(sum * 10) / 10;
+      badge.textContent = `Toplam: ${roundedSum}`;
+      badge.className = "tag " + (Math.abs(roundedSum - 100) < 0.05 ? "tag-ok" : "tag-warn");
+    }
+
+    function updateWeight(critId, val) {
+      const num = Math.max(0, Math.min(100, Number(val) || 0));
+      weights[critId] = num;
+      saveWeights();
+      renderWeightsForm();
+      renderAll();
+    }
+
+    async function checkDrives() {
+      try {
+        const r = await fetch("/api/drives");
+        const data = await r.json();
+        const status = document.getElementById("driveStatus");
+        if (data.hasM) {
+          status.textContent = "✓ M: sürücüsü algılandı ve erişime hazır";
+          status.style.color = "var(--success)";
+        } else {
+          status.textContent = "M: sürücüsü bulunamadı (varsayılan: " + data.defaultPath + ")";
+          status.style.color = "var(--danger)";
+          document.getElementById("pathInput").value = data.defaultPath;
+        }
+      } catch (e) {
+        document.getElementById("driveStatus").textContent = "Yerel API bağlantısı yok (Örnek veriyle çalışabilirsiniz)";
+      }
+    }
+
+    async function pickNative(kind) {
+      try {
+        const url = kind === "folder" ? "/api/pick-folder" : "/api/pick-file";
+        const r = await fetch(url, { method: "POST" });
+        const data = await r.json();
+        if (data.selected && data.path) {
+          document.getElementById("pathInput").value = data.path;
+          showToast("Seçilen yol: " + data.path);
+        }
+      } catch (e) {
+        showToast("Yerel dosya iletişim kutusu açılamadı: " + e.message, true);
+      }
+    }
+
+    async function openBrowserModal() {
+      document.getElementById("browserModal").classList.add("open");
+      const initial = document.getElementById("pathInput").value || "M:\\";
+      await browseDir(initial);
+    }
+
+    function closeBrowserModal() {
+      document.getElementById("browserModal").classList.remove("open");
+    }
+
+    async function browseDir(path) {
+      try {
+        const r = await fetch("/api/browse?path=" + encodeURIComponent(path));
+        const data = await r.json();
+        if (data.error) { showToast(data.error, true); return; }
+        browserState.currentPath = data.currentPath;
+        browserState.parentPath = data.parentPath || "";
+        browserState.selectedPath = data.currentPath;
+        document.getElementById("browserCurrentPath").textContent = data.currentPath;
+        document.getElementById("browserSelectionInfo").textContent = "Seçili: " + data.currentPath;
+        document.getElementById("btnParentDir").disabled = !data.parentPath;
+
+        const list = document.getElementById("browserList");
+        let html = "";
+        data.folders.forEach(f => {
+          html += `<div class="browser-item" onclick="selectBrowserItem(this, '${escapeAttr(f.path)}')" ondblclick="browseDir('${escapeAttr(f.path)}')">
+            <span>📁 ${escapeHtml(f.name)}</span><span style="font-size:0.75rem; color:var(--muted);">Klasör</span>
+          </div>`;
+        });
+        data.files.forEach(f => {
+          html += `<div class="browser-item" onclick="selectBrowserItem(this, '${escapeAttr(f.path)}')">
+            <span>📄 ${escapeHtml(f.name)}</span>
+            <span style="font-size:0.75rem; color:${f.supported ? "var(--success)" : "var(--muted)"};">${f.sizeKB} KB ${f.supported ? "• Desteklenir" : ""}</span>
+          </div>`;
+        });
+        if (!html) html = `<div style="padding:16px; color:var(--muted); text-align:center;">Bu klasör boş.</div>`;
+        list.innerHTML = html;
+      } catch (e) {
+        showToast("Klasör okunamadı: " + e.message, true);
+      }
+    }
+
+    function selectBrowserItem(el, path) {
+      document.querySelectorAll(".browser-item").forEach(i => i.classList.remove("selected"));
+      el.classList.add("selected");
+      browserState.selectedPath = path;
+      document.getElementById("browserSelectionInfo").textContent = "Seçili: " + path;
+    }
+
+    function goParentDir() {
+      if (browserState.parentPath) browseDir(browserState.parentPath);
+    }
+
+    function confirmBrowserSelection() {
+      document.getElementById("pathInput").value = browserState.selectedPath;
+      closeBrowserModal();
+      showToast("Seçilen yol: " + browserState.selectedPath);
+    }
+
+    async function analyzePath() {
+      const path = document.getElementById("pathInput").value.trim();
+      const mode = document.getElementById("scanMode").value;
+      if (!path) { showToast("Lütfen bir klasör veya dosya yolu girin.", true); return; }
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Taranıyor...";
+      showToast("Dosyalar SÇD kriterlerine göre analiz ediliyor...");
+
+      try {
+        const r = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path, mode })
+        });
+        const data = await r.json();
+        if (!r.ok || data.error) {
+          showToast(data.error || "Analiz hatası oluştu.", true);
+          return;
+        }
+        if (data.basins && data.basins.length > 0) {
+          data.basins.forEach(nb => {
+            const existingIdx = basins.findIndex(b => b.path === nb.path);
+            if (existingIdx >= 0) basins[existingIdx] = nb;
+            else basins.push(nb);
+          });
+          renderAll();
+          showToast(`${data.basins.length} havza başarıyla tarandı ve SÇD kriterlerine göre puanlandı.`);
+        } else {
+          showToast("Belirtilen yolda değerlendirilecek alt klasör/dosya bulunamadı.", true);
+        }
+      } catch (e) {
+        showToast("Analiz sırasında hata: " + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tara ve Puanla";
+      }
+    }
+
+    function loadDemoData() {
+      basins = [
+        {
+          name: "Ergene Alt Havzası (Örnek)",
+          path: "Örnek Veri • SÇD Senaryosu",
+          scores: { k1_1: 5, k1_2: 5, k1_3: 3, k1_4: 3, k2_1: 5, k2_2: 5, k2_3: 5, k2_4: 5, k2_5: 4, k3_1: 4, k3_2: 4, k3_3: 3, k3_4: 4, k3_5: 2, k4_1: 4, k4_2: 5 },
+          evidences: { k1_2: "İyi durumun altında ve bozulma eğilimi yüksek", k2_4: "Sanayi kaynaklı öncelikli ve tehlikeli maddeler tespit edildi", k4_2: "Aşağı havza üzerinde yüksek kümülatif kirlilik etkisi" }
+        },
+        {
+          name: "Susurluk Havzası (Örnek)",
+          path: "Örnek Veri • SÇD Senaryosu",
+          scores: { k1_1: 4, k1_2: 3, k1_3: 4, k1_4: 4, k2_1: 4, k2_2: 4, k2_3: 4, k2_4: 3, k2_5: 3, k3_1: 4, k3_2: 3, k3_3: 3, k3_4: 3, k3_5: 2, k4_1: 1, k4_2: 4 },
+          evidences: { k1_3: "Besin maddelerine duyarlı alan ve korunan göl ekosistemleri", k2_3: "Tarımsal yayılı ve evsel noktasal baskılar" }
+        },
+        {
+          name: "Gediz İçme Suyu Alt Havzası (Örnek)",
+          path: "Örnek Veri • SÇD Senaryosu",
+          scores: { k1_1: 4, k1_2: 4, k1_3: 3, k1_4: 5, k2_1: 3, k2_2: 4, k2_3: 3, k2_4: 2, k2_5: 4, k3_1: 5, k3_2: 3, k3_3: 2, k3_4: 2, k3_5: 3, k4_1: 1, k4_2: 3 },
+          evidences: { k1_4: "İçme suyu temin edilen kritik rezervuar koruma alanı", k2_5: "Yeraltı suyu nitrat konsantrasyonunda artış eğilimi" }
+        },
+        {
+          name: "Kuzey Ege Kıyı Havzası (Örnek)",
+          path: "Örnek Veri • SÇD Senaryosu",
+          scores: { k1_1: 2, k1_2: 2, k1_3: 3, k1_4: 2, k2_1: 2, k2_2: 2, k2_3: 2, k2_4: 1, k2_5: 2, k3_1: 3, k3_2: 2, k3_3: 2, k3_4: 2, k3_5: 1, k4_1: 2, k4_2: 2 },
+          evidences: { k1_2: "Mevcut ekolojik durum genel olarak iyi seviyede; koruma öncelikli" }
+        }
+      ];
+      renderAll();
+      showToast("4 örnek havza yüklendi ve SÇD kriterlerine göre sıralandı.");
+    }
+
+    function exportCSV() {
+      if (basins.length === 0) { showToast("Dışa aktarılacak havza yok.", true); return; }
+      const headers = ["Sıra", "Havza Adı", "Kaynak", "Toplam Puan", "1. Hukuki %", "2. Durum/Risk %", "3. Ekonomik %", "4. Mekânsal %", ...CRITERIA.map(c => c.id)];
+      const enriched = basins.map(b => ({ b, m: calcBasinMetrics(b) })).sort((a,b) => b.m.totalScore - a.m.totalScore);
+      const rows = enriched.map((e, i) => [
+        i + 1,
+        `"${(e.b.name || "").replace(/"/g, '""')}"`,
+        `"${(e.b.path || "").replace(/"/g, '""')}"`,
+        e.m.totalScore.toFixed(2),
+        e.m.catPct[1].toFixed(2),
+        e.m.catPct[2].toFixed(2),
+        e.m.catPct[3].toFixed(2),
+        e.m.catPct[4].toFixed(2),
+        ...CRITERIA.map(c => e.b.scores[c.id] || 0)
+      ].join(";"));
+      const csv = "\uFEFF" + [headers.join(";"), ...rows].join("\r\n");
+      downloadFile(csv, "scd-havza-oncelik-raporu.csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportJSON() {
+      if (basins.length === 0) { showToast("Dışa aktarılacak havza yok.", true); return; }
+      const payload = {
+        tarih: new Date().toISOString(),
+        direktif: "2000/60/EC (SÇD)",
+        agirliklar: weights,
+        havzalar: basins.map(b => ({ ...b, hesaplama: calcBasinMetrics(b) })).sort((a,b) => b.hesaplama.totalScore - a.hesaplama.totalScore)
+      };
+      downloadFile(JSON.stringify(payload, null, 2), "scd-havza-oncelik-raporu.json", "application/json;charset=utf-8;");
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeAttr(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Başlangıç
+    loadSavedWeights();
+    renderWeightsForm();
+    renderAll();
+    checkDrives();
+  </script>
+</body>
+</html>

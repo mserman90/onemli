@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akademik Makale ve Kullanım Kılavuzu — SÇD (2000/60/EC) Havza Önceliklendirme Sistemi</title>
+  <style>
+    :root {
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #0c4a6e;
+      --accent-bg: #f0f9ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e5e7eb;
+      color: var(--text);
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.65;
+      font-size: 11pt;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      background: #0c4a6e;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+      z-index: 50;
+    }
+    .toolbar a, .toolbar button {
+      background: #fff;
+      color: #0c4a6e;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      margin-left: 8px;
+    }
+    .toolbar .secondary {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .paper {
+      max-width: 210mm;
+      margin: 24px auto;
+      background: #fff;
+      padding: 22mm 20mm;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    .journal-meta {
+      text-align: center;
+      font-size: 9pt;
+      color: var(--muted);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+      font-family: "Segoe UI", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1.paper-title {
+      font-size: 17pt;
+      text-align: center;
+      line-height: 1.3;
+      margin: 0 0 10px;
+      color: #0f172a;
+    }
+    .authors {
+      text-align: center;
+      font-size: 10.5pt;
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .abstract-box {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      margin: 16px 0 22px;
+      font-size: 10pt;
+    }
+    .abstract-box h3 {
+      margin: 0 0 6px;
+      font-size: 10.5pt;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h2 {
+      font-size: 13pt;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin: 24px 0 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1f2937;
+      margin: 14px 0 6px;
+      page-break-after: avoid;
+    }
+    p { text-align: justify; margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px 20px; }
+    li { margin-bottom: 4px; text-align: justify; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 8.8pt;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      page-break-inside: auto;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    tr { page-break-inside: avoid; }
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+      font-family: "Cambria Math", "Georgia", serif;
+      font-size: 11.5pt;
+      margin: 14px 0;
+    }
+    .callout {
+      background: #fefce8;
+      border-left: 4px solid #ca8a04;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 9.8pt;
+    }
+    .ref-list p {
+      padding-left: 24px;
+      text-indent: -24px;
+      font-size: 9.6pt;
+      margin-bottom: 8px;
+    }
+    .caption {
+      font-size: 9pt;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 12px 0 4px;
+      font-family: "Segoe UI", sans-serif;
+    }
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 15mm 16mm 15mm;
+      }
+      body { background: #fff; font-size: 10pt; }
+      .toolbar { display: none !important; }
+      .paper {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Akademik Makale ve Kullanım Kılavuzu</strong> — SÇD (2000/60/EC) &amp; Türkiye Su Mevzuatı</div>
+    <div>
+      <a class="secondary" href="/">← Uygulamaya Dön</a>
+      <button onclick="window.print()">PDF Olarak İndir / Yazdır</button>
+    </div>
+  </div>
+
+  <article class="paper">
+    <div class="journal-meta">Teknik Dokümantasyon ve Uygulama Metodolojisi • Su Yönetimi Karar Destek Sistemleri • 2026</div>
+
+    <h1 class="paper-title">Avrupa Birliği Su Çerçeve Direktifi (2000/60/EC) ve Türkiye Ulusal Su Mevzuatı Kapsamında Çok Kriterli Havza Önceliklendirme Karar Destek Sisteminin Tasarımı ve Kullanım Kılavuzu</h1>
+    <div class="authors">SÇD Havza Önceliklendirme Sistemi v1.0 • Yayın Tarihi: 31 Aralık 2026</div>
+
+    <div class="abstract-box">
+      <h3>Özet</h3>
+      <p>Bu çalışmada, Avrupa Birliği 2000/60/EC sayılı Su Çerçeve Direktifi (SÇD) ile Türkiye’nin yürürlükteki zorunlu su yönetimi mevzuatı doğrultusunda nehir havzaları ve alt havzaların objektif, şeffaf ve tekrarlanabilir biçimde önceliklendirilmesini sağlayan yerel bir karar destek yazılımı sunulmaktadır. Geliştirilen sistem, harici çalışma zamanı bağımlılığı gerektirmeyen PowerShell tabanlı yerel HTTP sunucusu ve etkileşimli web arayüzü mimarisiyle tasarlanmış olup kullanıcının <code>M:</code> sürücüsündeki klasör ve dosyaları doğrudan tarayabilmesine olanak tanımaktadır. Yazılım; (i) Hukuki Zorunluluk ve Statü, (ii) Durum, Risk ve Baskı–Etki, (iii) Ekonomik, Teknik ve Uygulanabilirlik ve (iv) Mekânsal, Havza Ölçekli ve Sınıraşan olmak üzere dört ana başlık altında toplam 16 alt kriteri ağırlıklı doğrusal birleştirme (Weighted Linear Combination) yöntemiyle değerlendirmektedir. Ayrıca CBS/GIS, hidrolojik/hidrolik modelleme ve ofis belge formatları dâhil su yönetimi sektöründe yaygın kullanılan çok sayıda dosya türünü doğrudan analiz edebilmekte ve sonuçları CSV, JSON ve PDF formatlarında raporlamaktadır.</p>
+      <p style="margin-top:6px;"><strong>Anahtar Kelimeler:</strong> Su Çerçeve Direktifi (2000/60/EC), Nehir Havza Yönetim Planı, Çok Kriterli Karar Analizi, Önceliklendirme, Türkiye Su Mevzuatı, Karar Destek Sistemi.</p>
+    </div>
+
+    <h2>1. Giriş</h2>
+    <p>Entegre havza yönetimi, yüzeysel ve yeraltı su kaynaklarının miktar ve kalite açısından sürdürülebilirliğinin sağlanmasında çağdaş çevre politikasının temel yaklaşımıdır. Sınırlı kamu kaynaklarının en yüksek çevresel ve hukuki kazanımı sağlayacak havza veya alt havzalara yönlendirilmesi, öznel değerlendirmelerden arındırılmış objektif önceliklendirme yöntemlerini zorunlu kılmaktadır (European Commission, 2024).</p>
+    <p>Geliştirilen yazılım, 2000/60/EC sayılı AB Su Çerçeve Direktifi’nin bağlayıcı ilkeleri ile Türkiye’nin uyumlaştırılmış ulusal su mevzuatını tek bir hesaplama ve kanıt tabanlı değerlendirme çatısı altında birleştirerek karar vericilere, havza planlama uzmanlarına ve araştırmacılara pratik bir araç sunmaktadır.</p>
+
+    <h2>2. Hukuki Çerçeve: AB ve Türkiye Su Mevzuatı</h2>
+    <p>Sistemin değerlendirme ölçütleri, AB düzeyinde 2000/60/EC sayılı SÇD ve kardeş direktifleri ile Türkiye düzeyinde Çevre Kanunu ve ilgili ikincil mevzuatın zorunlu hükümlerine dayandırılmıştır:</p>
+    <ul>
+      <li><strong>AB Mevzuatı:</strong> 2000/60/EC (SÇD), 91/271/EEC (Kentsel Atıksu Arıtma), 91/676/EEC (Nitrat), (EU) 2020/2184 (İçme Suyu), 2006/7/EC (Yüzme Suyu), 92/43/EEC (Habitatlar), 2009/147/EC (Kuşlar), 2008/105/EC (Çevre Kalite Standartları / Öncelikli Maddeler), 2006/118/EC (Yeraltı Suları), 2010/75/EU (Endüstriyel Emisyonlar – IED) ve 2007/60/EC (Taşkın Riski).</li>
+      <li><strong>Türkiye Mevzuatı:</strong> 2872 sayılı Çevre Kanunu, 167 sayılı Yeraltı Suları Hakkında Kanun, 2873 sayılı Milli Parklar Kanunu, 2560/5216/5393 sayılı su tarifesi ve mahalli idare kanunları, Yerüstü Su Kalitesi Yönetmeliği (YSKY), Su Kirliliği Kontrolü Yönetmeliği (SKKY), Kentsel Atıksu Arıtımı Yönetmeliği (KAAY), Tarımsal Kaynaklı Nitrat Kirliliğine Karşı Suların Korunması Yönetmeliği, İçme-Kullanma Suyu Havzalarının Korunmasına Dair Yönetmelik, Yüzeysel Suların ve Yeraltı Sularının İzlenmesine Dair Yönetmelik, Yeraltı Sularının Kirlenmeye ve Bozulmaya Karşı Korunması Hakkında Yönetmelik, Sulak Alanların Korunması Yönetmeliği, Yüzme Suyu Kalitesi Yönetmeliği, BEKRA ve ÇED Yönetmelikleri.</li>
+    </ul>
+
+    <h2>3. Yöntem ve Sistem Mimarisi</h2>
+    <p>Uygulama, Python veya Node.js gibi ek kurulumlar gerektirmeyen iki katmanlı yerel bir mimariye sahiptir: (1) <code>server.ps1</code> ile çalışan yerel PowerShell HTTP sunucusu (<code>http://localhost:8765/</code>) ve dosya tarama motoru; (2) <code>index.html</code> ile sunulan tek sayfalık etkileşimli web arayüzü.</p>
+    <p>Her bir havza veya alt havza için ağırlıklı öncelik puanı <em>S<sub>i</sub></em>, normalize edilmiş ağırlıklı doğrusal birleştirme (Weighted Linear Combination) denklemiyle 0–100 ölçeğinde hesaplanır:</p>
+    <div class="formula-box">
+      S<sub>i</sub> = 100 × [ &Sigma;<sub>j=1</sub><sup>16</sup> ( w<sub>j</sub> × ( p<sub>i,j</sub> / 5 ) ) ] / [ &Sigma;<sub>j=1</sub><sup>16</sup> w<sub>j</sub> ]
+    </div>
+    <p>Burada <em>p<sub>i,j</sub> &isin; {0,1,2,3,4,5}</em>, <em>i</em> havzasının <em>j</em> kriterinden aldığı kanıt/uzman puanını; <em>w<sub>j</sub> &ge; 0</em> ise kullanıcının ayarlayabildiği ve varsayılan toplamı 100 olan kriter ağırlığını ifade etmektedir. Otomatik tarama aşamasında dosya içeriklerinden elde edilen anahtar terim eşleşmeleri 0–5 ölçeğinde taslak puana dönüştürülür ve kaynak dosya adlarıyla birlikte kullanıcıya sunulur.</p>
+
+    <h2>4. Değerlendirme Kriterleri ve Varsayılan Ağırlıklar</h2>
+    <div class="caption">Tablo 1. Sistemde tanımlı 4 ana başlık, 16 alt kriter, hukuki dayanaklar ve varsayılan ağırlıklar</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:10%;">Kod</th>
+          <th style="width:28%;">Kriter Adı</th>
+          <th style="width:52%;">AB ve Türkiye Hukuki Dayanağı</th>
+          <th style="width:10%;">Ağırlık</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>K1.1</strong></td><td>Temel Tedbirler ve AB/TR Mevzuatına Uyum</td><td>AB: SÇD Md. 11(3)(a), Ek VI A, 91/271/EEC, 91/676/EEC, 2006/7/EC | TR: KAAY, Nitrat Yön., SKKY, Yüzme Suyu Yön.</td><td>%8</td></tr>
+        <tr><td><strong>K1.2</strong></td><td>Bozulmanın Önlenmesi (Non-Deterioration)</td><td>AB: SÇD Md. 4(1) | TR: YSKY, Havza Koruma ve YP Yön.</td><td>%10</td></tr>
+        <tr><td><strong>K1.3</strong></td><td>Korunan Alan Hedefleri ve Sulak Alanlar</td><td>AB: SÇD Md. 4(1)(c), Md. 6, Ek IV, 92/43/EEC, 2009/147/EC | TR: Sulak Alanların Korunması Yön., 2873 s. Kanun</td><td>%8</td></tr>
+        <tr><td><strong>K1.4</strong></td><td>İçme Suyu Kütlelerinin Özel Koruması</td><td>AB: SÇD Md. 7(3), (EU) 2020/2184 | TR: İçme-Kullanma Suyu Havzalarının Korunması Yön.</td><td>%7</td></tr>
+        <tr><td><strong>K2.1</strong></td><td>Mevcut Durum Sınıflandırması ve İzleme</td><td>AB: SÇD Md. 5, Ek V | TR: İzleme Yön., YSKY</td><td>%9</td></tr>
+        <tr><td><strong>K2.2</strong></td><td>Hedefe Ulaşamama Riski</td><td>AB: SÇD Md. 5, Ek II | TR: Nehir Havza Yönetim Planı (NHYP)</td><td>%9</td></tr>
+        <tr><td><strong>K2.3</strong></td><td>Baskının Türü, Büyüklüğü ve Kaynağı</td><td>AB: SÇD Md. 5, Ek II, 2010/75/EU (IED) | TR: SKKY, BEKRA</td><td>%8</td></tr>
+        <tr><td><strong>K2.4</strong></td><td>Öncelikli ve Tehlikeli Öncelikli Maddeler</td><td>AB: SÇD Md. 4(1)(a)(iv), Md. 16, 2008/105/EC | TR: YSKY (EK-5), Tehlikeli Maddeler Tebliği</td><td>%8</td></tr>
+        <tr><td><strong>K2.5</strong></td><td>Yeraltı Sularında Eğilimin Tersine Çevrilmesi</td><td>AB: SÇD Md. 4(1)(b)(iii), 2006/118/EC | TR: YAS Koruma Yön., 167 s. Kanun</td><td>%6</td></tr>
+        <tr><td><strong>K3.1</strong></td><td>Maliyet-Etkinlik Analizi</td><td>AB: SÇD Md. 11, Ek III | TR: Tedbirler Programı</td><td>%5</td></tr>
+        <tr><td><strong>K3.2</strong></td><td>Maliyet Geri Kazanımı ve Kirleten Öder</td><td>AB: SÇD Md. 9 | TR: 2872 s. Çevre Kanunu, 2560/5216/5393 s. Kanunlar</td><td>%4</td></tr>
+        <tr><td><strong>K3.3</strong></td><td>Teknik Uygulanabilirlik ve Doğal Koşullar</td><td>AB: SÇD Md. 4(4)–(5) | TR: YSKY Süre Uzatımı/İstisna Hükümleri</td><td>%4</td></tr>
+        <tr><td><strong>K3.4</strong></td><td>Orantısız Maliyet</td><td>AB: SÇD Md. 4(4)–(5) | TR: YSKY Ekonomik Analiz Hükümleri</td><td>%4</td></tr>
+        <tr><td><strong>K3.5</strong></td><td>Üstün Kamu Yararı, Taşkın ve Modifikasyonlar</td><td>AB: SÇD Md. 4(7), 2007/60/EC | TR: ÇED Yön., Taşkın YP</td><td>%3</td></tr>
+        <tr><td><strong>K4.1</strong></td><td>Sınıraşan Etki ve Uluslararası Koordinasyon</td><td>AB: SÇD Md. 3, Md. 13 | TR: İkili/Çok Taraflı Sınıraşan Anlaşmalar</td><td>%3</td></tr>
+        <tr><td><strong>K4.2</strong></td><td>Kümülatif Etki ve Odak Alt Havza Yaklaşımı</td><td>AB: SÇD Md. 11, Ek VII | TR: Ulusal Su Planı, 25 NHYP</td><td>%4</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Desteklenen Su Yönetimi Dosya Formatları</h2>
+    <p>Sistem; harici kütüphane gerektirmeden .NET <code>System.IO.Compression.ZipFile</code> ve metin akışı ayrıştırıcılarını kullanarak su yönetimi sektöründeki çoklu veri formatlarını işleyebilmektedir:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%;">Kategori</th>
+          <th style="width:44%;">Desteklenen Uzantılar</th>
+          <th style="width:30%;">İşleme Yöntemi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tablo, Veri ve Rapor</td><td><code>.csv, .tsv, .txt, .json, .xml, .md, .log, .html, .yaml, .ini, .cfg, .rtf</code></td><td>Doğrudan UTF-8/Varsayılan metin okuma</td></tr>
+        <tr><td>Ofis ve Belge</td><td><code>.docx, .xlsx, .pptx, .odt, .ods, .odp, .pdf, .zip</code></td><td>ZIP içi XML çıkarma; PDF metin akışı taraması</td></tr>
+        <tr><td>CBS / GIS (Metin/XML)</td><td><code>.geojson, .kml, .kmz, .gml, .gpx, .wkt, .qgz, .qgs, .prj, .sld, .qml, .asc, .grd, .dem</code></td><td>Doğrudan veya ZIP içi XML/KML/QGS okuma</td></tr>
+        <tr><td>CBS / Raster (İkili)</td><td><code>.shp, .dbf, .shx, .gpkg, .tif, .tiff, .nc, .hdf, .mxd, .dwg, .dxf, .mdb, .accdb</code></td><td>Dosya adı ve envanter üzerinden değerlendirme</td></tr>
+        <tr><td>Hidroloji / Modelleme</td><td><code>.inp, .rpt, .p01–.h01, .basin, .met, .control, .gage, .dat, .out, .res, .sim, .pfs, .dfs0–.dfs3</code></td><td>Model giriş/rapor metin taraması</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Uygulama ve Kullanım Kılavuzu</h2>
+    <h3>6.1. Sistemi Başlatma</h3>
+    <ol>
+      <li>Proje klasöründe bulunan <code>Baslat.bat</code> dosyasına çift tıklayınız.</li>
+      <li>PowerShell yerel sunucusu başlatılacak ve varsayılan web tarayıcınızda <code>http://localhost:8765/</code> adresi otomatik olarak açılacaktır.</li>
+      <li>Kapatmak için açık kalan komut penceresini kapatabilir veya <code>Ctrl + C</code> tuşlarına basabilirsiniz.</li>
+    </ol>
+
+    <h3>6.2. M: Sürücüsünden Klasör veya Dosya Seçimi</h3>
+    <ol>
+      <li><strong>M: Gözat</strong> butonu ile uygulama içindeki tarayıcıdan veya <strong>Klasör Seç... / Dosya Seç...</strong> butonları ile doğrudan Windows dosya iletişim kutusundan hedef seçiniz.</li>
+      <li><strong>Tarama Modu</strong> alanından <em>Tek Havza (Klasör / Dosya)</em> veya birden çok alt havzayı tek seferde karşılaştırmak için <em>Alt Klasörleri Ayrı Havza Olarak Tara</em> seçeneğini belirleyiniz.</li>
+      <li><strong>Tara ve Puanla</strong> butonuna basınız. Sistem dosyaları analiz ederek her havza için 16 kritere göre kanıtlı taslak puanlar üretir ve sıralamayı oluşturur.</li>
+    </ol>
+
+    <h3>6.3. Uzman Puanlaması ve Ağırlık Ayarları</h3>
+    <ul>
+      <li><strong>Havza Kriter Puanlaması ve Kanıtlar</strong> sekmesinde her kriterin yanında otomatik eşleşen dosya ve terim kanıtları gösterilir. Uzman, 0–5 arasındaki puanları kaydırıcıyla güncelleyebilir.</li>
+      <li><strong>Kriter Ağırlıkları</strong> sekmesinde her kriterin ağırlığı kaydırıcı veya sayı kutusu ile değiştirilebilir; <strong>%100'e Normalize Et</strong> butonu toplamı tek tıkla 100’e ölçekler. Özel ağırlıklar tarayıcı hafızasında (<code>localStorage</code>) saklanır.</li>
+    </ul>
+
+    <h3>6.4. Raporlama ve Dışa Aktarım</h3>
+    <ul>
+      <li><strong>CSV İndir:</strong> Excel uyumlu (UTF-8 BOM) tablo çıktısı üretir.</li>
+      <li><strong>JSON İndir:</strong> Tüm ağırlık, puan ve kanıt verilerini makinece okunabilir yapıda kaydeder.</li>
+      <li><strong>Rapor Yazdır / PDF:</strong> Tarayıcının yazdırma penceresi üzerinden doğrudan PDF olarak kaydedilebilir.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Not (Hızlı Test):</strong> M: sürücüsünde henüz veri klasörü hazır değilse üst menüdeki <strong>Örnek 4 Havza Yükle</strong> butonu ile örnek senaryo üzerinden tüm sıralama, uyarı ve ağırlıklandırma işlevleri anında denenebilir.
+    </div>
+
+    <h2>7. Tartışma ve Sınırlılıklar</h2>
+    <p>Otomatik dosya tarama motoru, anahtar terim yoğunluğuna dayalı <em>taslak</em> puanlar üreterek büyük veri yığınlarında hızlı bir ön eleme sağlar. Ancak taranmış (görüntü tabanlı) PDF belgelerinde OCR uygulanmadığından ve ikili CBS katmanlarının öznitelik tabloları harici sürücü olmadan tam okunamadığından, kritik yasal kararlar öncesinde uzman doğrulaması yapılması zorunludur. Bozulmanın önlenmesi (SÇD Md. 4(1)), tehlikeli öncelikli maddeler (Md. 16) ve içme suyu koruması (Md. 7(3)) için arayüzde kırmızı/sarı uyarı etiketleri üretilerek nicel toplam puanın tek başına hukuki tabanı gölgelemesi engellenmektedir.</p>
+
+    <h2>8. Sonuç</h2>
+    <p>Sunulan sistem, AB Su Çerçeve Direktifi (2000/60/EC) ile Türkiye’nin zorunlu su mevzuatını ortak bir karar destek matrisinde birleştirmekte; çoklu dosya formatı desteği, kullanıcı tarafından ayarlanabilir ağırlık yapısı ve izlenebilir kanıt mekanizması ile şeffaf, savunulabilir ve tekrarlanabilir havza önceliklendirmesi sunmaktadır.</p>
+
+    <h2>Kaynakça</h2>
+    <div class="ref-list">
+      <p>European Commission. (2024). <em>Water Framework Directive</em>. Directorate-General for Environment. Erişim tarihi: 31 Aralık 2026, https://environment.ec.europa.eu/topics/water/water-framework-directive_en</p>
+      <p>European Parliament &amp; Council. (2000). <em>Directive 2000/60/EC of the European Parliament and of the Council of 23 October 2000 establishing a framework for Community action in the field of water policy</em> (OJ L 327, 22.12.2000, pp. 1–73). EUR-Lex. https://eur-lex.europa.eu/eli/dir/2000/60/oj/eng</p>
+      <p>T.C. Çevre, Şehircilik ve İklim Değişikliği Bakanlığı &amp; Tarım ve Orman Bakanlığı. (2012–2024). <em>Yerüstü Su Kalitesi Yönetmeliği, Su Kirliliği Kontrolü Yönetmeliği, Kentsel Atıksu Arıtımı Yönetmeliği ve İçme-Kullanma Suyu Havzalarının Korunmasına Dair Yönetmelik</em>. Resmî Gazete.</p>
+    </div>
+  </article>
+</body>
+</html>

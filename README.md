@@ -1,19 +1,19 @@
-# SÇD (2000/60/EC) Havza Önceliklendirme ve Karar Destek Sistemi
+# SÇD (2000/60/EC) ve Türkiye Su Mevzuatı — Havza Önceliklendirme Sistemi (Vercel Web Sürümü)
 
-2000/60/EC sayılı Su Çerçeve Direktifi (SÇD) kapsamında **M:** sürücüsündeki klasör veya dosyaları tarayarak 4 ana başlık ve 16 hukuki kritere göre havza/alt havza önceliklerini objektif olarak belirleyen, ek kurulum gerektirmeyen (yerel PowerShell + web arayüzü) değerlendirme yazılımıdır.
+Avrupa Birliği **2000/60/EC sayılı Su Çerçeve Direktifi (SÇD)** ve **Türkiye'nin zorunlu su yönetimi mevzuatı** kapsamında havza ve alt havzaları **4 ana başlık / 16 hukuki kritere** göre objektif olarak önceliklendiren web tabanlı karar destek sistemi.
 
-## Başlatma
-`Baslat.bat` dosyasına çift tıklayın. Tarayıcınızda otomatik olarak `http://localhost:8765/` adresi açılır.
+## Canlı Bağlantılar (Vercel)
+- **Uygulama:** [scd-havza-oncelik-msermans-projects.vercel.app](https://scd-havza-oncelik-msermans-projects.vercel.app)
+- **Akademik Makale ve Kullanım Kılavuzu (PDF):** [`/kilavuz`](https://scd-havza-oncelik-msermans-projects.vercel.app/kilavuz)
 
-## Özellikler
-- **M: Sürücüsü Tarayıcısı ve Yerel Seçim:** `M: Gözat` ile uygulama içinden veya `Klasör Seç...` / `Dosya Seç...` ile doğrudan Windows penceresinden seçim yapabilirsiniz.
-- **İki Tarama Modu:**
-  - *Tek Havza (Klasör / Dosya)*: Seçili klasör veya dosyayı tek havza olarak değerlendirir.
-  - *Alt Klasörleri Ayrı Havza Olarak Tara*: Örneğin `M:\Havzalar` altındaki her alt klasörü ayrı bir havza olarak puanlayıp sıralar.
-- **16 SÇD Kriteri ve Hukuki Dayanak:**
-  1. Hukuki Zorunluluk ve Statü Kriterleri (4 kriter)
-  2. Durum, Risk ve Baskı–Etki Kriterleri (5 kriter)
-  3. Ekonomik, Teknik ve Uygulanabilirlik Kriterleri (5 kriter)
-  4. Mekânsal, Havza Ölçekli ve Sınıraşan Kriterler (2 kriter)
-- **Kanıt Tabanlı Taslak Puanlama + Uzman Düzenlemesi:** `.csv`, `.json`, `.txt`, `.xml`, `.md`, `.geojson`, `.tsv` dosyaları taranarak 0–5 arası taslak puanlar ve kaynak kanıtları üretilir; tüm puan ve ağırlıklar arayüzden düzenlenebilir.
-- **Dışa Aktarım:** Sonuçlar **CSV (Excel uyumlu UTF-8)**, **JSON** veya **Yazdır / PDF** olarak alınabilir.
+## Vercel Web Sürümünde Neler Yapılabilir?
+- **Örnek 4 Havza Yükle:** Sistemi anında örnek havza senaryosuyla test edin.
+- **Manuel Havza Ekleme & Arama:** İstediğiniz kadar havza/alt havza ekleyip isimle filtreleyin.
+- **Özelleştirilebilir Ağırlıklar:** Her kriter için kaydırıcı veya sayı kutusu ile ağırlık belirleyin, **%100'e Normalize Et** ile tek tıkla ölçekleyin *(ayarlar tarayıcıda `localStorage` ile saklanır)*.
+- **0–5 Açıklamalı Puanlama ve Hukuki Uyarılar:** Canlı Türkçe puan etiketleri ve Madde 4(1) / Madde 7(3) / Madde 16 / Madde 3–13 uyarı bayrakları.
+- **Dışa Aktarım:** Excel uyumlu **CSV (UTF-8 BOM)**, **JSON** ve **Yazdır / PDF**.
+
+> **Önemli Not:** Vercel sürümü bulut ortamında çalıştığından doğrudan yerel **`M:`** sürücüsüne erişmez. Yerel disk/ağ (`M:\`) üzerindeki klasör ve dosyaları otomatik taramak için ayrı oluşturulan **Yerel Sürüm** (`scd-havza-oncelik-yerel`) paketini kullanabilirsiniz.
+
+## Otomatik Dağıtım
+`main` dalına yapılan her `git push`, Vercel üzerinden otomatik olarak derlenir ve yayınlanır (`vercel.json` ile `/kilavuz` → `Makale_ve_Kullanim_Kilavuzu.html` yönlendirmesi tanımlıdır).

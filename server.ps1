@@ -65,12 +65,16 @@ function Read-WaterFileText {
 
                     foreach ($entry in $entries) {
                         if ($entry.Length -gt 3MB) { continue }
-                        $sr = New-Object System.IO.StreamReader($entry.Open(), [System.Text.Encoding]::UTF8)
-                        $raw = $sr.ReadToEnd()
-                        $sr.Close()
-                        # XML etiketlerini boşlukla değiştirerek okunabilir metni çıkar
-                        $clean = [regex]::Replace($raw, "<[^>]+>", " ")
-                        $null = $sb.AppendLine($clean)
+                        $sr = $null
+                        try {
+                            $sr = New-Object System.IO.StreamReader($entry.Open(), [System.Text.Encoding]::UTF8)
+                            $raw = $sr.ReadToEnd()
+                            # XML etiketlerini boşlukla değiştirerek okunabilir metni çıkar
+                            $clean = [regex]::Replace($raw, "<[^>]+>", " ")
+                            $null = $sb.AppendLine($clean)
+                        } finally {
+                            if ($null -ne $sr) { $sr.Dispose() }
+                        }
                     }
                 } finally {
                     $zip.Dispose()
@@ -78,13 +82,13 @@ function Read-WaterFileText {
             } catch {}
         }
     }
-    elseif ($ext -eq ".pdf") {
-        # PDF içinden ham metin akışlarını hızlı tara (harici araç gerektirmeden)
+    elseif ($ext -eq ".dbf") {
+        # Shapefile (.dbf) öznitelik tablosundan okunabilir metinleri çıkar
         if ($File.Length -le 20MB) {
             try {
                 $bytes = [System.IO.File]::ReadAllBytes($File.FullName)
-                $latin = [System.Text.Encoding]::GetEncoding(28591).GetString($bytes)
-                $matches = [regex]::Matches($latin, "[\p{L}\p{N}\s\(\)\-\./,%:;]{5,}")
+                $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+                $matches = [regex]::Matches($txt, "[\p{L}\p{N}\s\-_/.,]{4,}")
                 $count = 0
                 foreach ($m in $matches) {
                     $null = $sb.Append($m.Value + " ")
@@ -92,6 +96,35 @@ function Read-WaterFileText {
                     if ($count -gt 4000) { break }
                 }
             } catch {}
+        }
+    }
+    elseif ($ext -eq ".pdf") {
+        if ($File.Length -le 20MB) {
+            $extractedWithTool = $false
+            $pdfToText = Get-Command pdftotext -ErrorAction SilentlyContinue
+            if ($null -ne $pdfToText) {
+                try {
+                    $out = & $pdfToText.Source -enc UTF-8 -q $File.FullName - 2>$null
+                    if ($LASTEXITCODE -eq 0 -and $out) {
+                        $null = $sb.AppendLine(($out -join "`n"))
+                        $extractedWithTool = $true
+                    }
+                } catch {}
+            }
+            if (-not $extractedWithTool) {
+                # Harici araç yoksa PDF içinden ham metin akışlarını tara
+                try {
+                    $bytes = [System.IO.File]::ReadAllBytes($File.FullName)
+                    $latin = [System.Text.Encoding]::GetEncoding(28591).GetString($bytes)
+                    $matches = [regex]::Matches($latin, "[\p{L}\p{N}\s\(\)\-\./,%:;]{5,}")
+                    $count = 0
+                    foreach ($m in $matches) {
+                        $null = $sb.Append($m.Value + " ")
+                        $count++
+                        if ($count -gt 4000) { break }
+                    }
+                } catch {}
+            }
         }
     }
     return $sb.ToString()
@@ -282,14 +315,30 @@ function Analyze-TargetPath {
     $scores = @{}
     $evidences = @{}
     $matchCounts = @{}
+    $negationPatterns = @("yoktur", "bulunmamaktadır", "bulunmamaktadir", "tespit edilmemiştir", "tespit edilmemistir", "risk altında değildir", "risk altinda degildir", "bozulma yok", "sorun yok")
 
     foreach ($c in $CriteriaDefs) {
         $hits = 0
+        $negatedHits = 0
         $hitKeywords = @()
         foreach ($kw in $c.keywords) {
-            if ($allText.Length -gt 0 -and $allText.Contains($kw)) {
-                $hits++
-                if ($hitKeywords.Count -lt 4) { $hitKeywords += $kw }
+            if ($allText.Length -gt 0) {
+                $idx = $allText.IndexOf($kw)
+                if ($idx -ge 0) {
+                    $ctxStart = [math]::Max(0, $idx - 30)
+                    $ctxLen = [math]::Min($allText.Length - $ctxStart, $kw.Length + 90)
+                    $ctx = $allText.Substring($ctxStart, $ctxLen)
+                    $isNegated = $false
+                    foreach ($np in $negationPatterns) {
+                        if ($ctx.Contains($np)) { $isNegated = $true; break }
+                    }
+                    if ($isNegated) {
+                        $negatedHits++
+                    } else {
+                        $hits++
+                        if ($hitKeywords.Count -lt 4) { $hitKeywords += $kw }
+                    }
+                }
             }
         }
 
@@ -306,7 +355,10 @@ function Analyze-TargetPath {
         $matchCounts[$c.id] = $hits
         if ($hitKeywords.Count -gt 0) {
             $sampleStr = ($matchedSamples[$c.id] -join "; ")
-            $evidences[$c.id] = "$hits anahtar terim eşleşti ($($hitKeywords -join ', '))" + $(if ($sampleStr) { " | Kaynak: $sampleStr" } else { "" })
+            $negNote = if ($negatedHits -gt 0) { " ($negatedHits olumsuz bağlam hariç tutuldu)" } else { "" }
+            $evidences[$c.id] = "$hits anahtar terim eşleşti ($($hitKeywords -join ', '))$negNote" + $(if ($sampleStr) { " | Kaynak: $sampleStr" } else { "" })
+        } elseif ($negatedHits -gt 0) {
+            $evidences[$c.id] = "Terimler yalnızca olumsuz bağlamda geçti ($negatedHits eşleşme hariç tutuldu)"
         } else {
             $evidences[$c.id] = "Dosyalarda doğrudan eşleşen kanıt bulunamadı (uzman değerlendirmesi önerilir)"
         }
@@ -376,6 +428,19 @@ try {
                     $Response.OutputStream.Close()
                 } else {
                     Send-Json $Response @{ error = "index.html bulunamadı" } 404
+                }
+            }
+            elseif ($UrlPath -eq "/scoring.js") {
+                $ScoringPath = Join-Path $ScriptDir "scoring.js"
+                if (Test-Path -LiteralPath $ScoringPath) {
+                    $bytes = [System.IO.File]::ReadAllBytes($ScoringPath)
+                    $Response.StatusCode = 200
+                    $Response.ContentType = "application/javascript; charset=utf-8"
+                    $Response.ContentLength64 = $bytes.Length
+                    $Response.OutputStream.Write($bytes, 0, $bytes.Length)
+                    $Response.OutputStream.Close()
+                } else {
+                    Send-Json $Response @{ error = "scoring.js bulunamadı" } 404
                 }
             }
             elseif ($UrlPath -eq "/kilavuz" -or $UrlPath -eq "/Makale_ve_Kullanim_Kilavuzu.html") {

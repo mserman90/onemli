@@ -477,7 +477,13 @@
         <span style="color:#94a3b8;">→</span>
         <span><strong style="color:var(--primary);">Adım 3:</strong> Sıralamayı inceleyip <em>CSV / JSON / PDF</em> alın</span>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="loadDemoData()">Örnek 4 Havza Yükle</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:0.76rem; font-weight:700; color:var(--muted);">Senaryo:</span>
+        <button class="btn btn-outline btn-sm" onclick="applyPreset('balanced')">Dengeli SÇD</button>
+        <button class="btn btn-outline btn-sm" onclick="applyPreset('legal')">Hukuki Odaklı</button>
+        <button class="btn btn-outline btn-sm" onclick="applyPreset('risk')">Kirlilik/Risk</button>
+        <button class="btn btn-outline btn-sm" onclick="applyPreset('econ')">Ekonomik</button>
+      </div>
     </div>
     <div id="statusToast" class="status-toast"></div>
 
@@ -761,6 +767,40 @@
       if (name === "weights") renderWeightsForm();
     }
 
+    function applyPreset(mode) {
+      const multipliers = {
+        balanced: { 1: 1, 2: 1, 3: 1, 4: 1 },
+        legal:    { 1: 2.0, 2: 1.0, 3: 0.6, 4: 0.8 },
+        risk:     { 1: 1.0, 2: 2.2, 3: 0.6, 4: 1.0 },
+        econ:     { 1: 1.0, 2: 1.0, 3: 2.4, 4: 0.8 }
+      }[mode] || { 1: 1, 2: 1, 3: 1, 4: 1 };
+      const labels = {
+        balanced: "Dengeli SÇD (Varsayılan)",
+        legal: "Hukuki Zorunluluk Odaklı",
+        risk: "Kirlilik ve Risk Odaklı",
+        econ: "Ekonomik / Uygulanabilirlik Odaklı"
+      };
+      CRITERIA.forEach(c => {
+        weights[c.id] = Math.round(c.defaultWeight * multipliers[c.cat] * 10) / 10;
+      });
+      normalizeWeights();
+      showToast(`Senaryo uygulandı: ${labels[mode] || mode}`);
+    }
+
+    function getRecommendedMeasures(scores) {
+      const list = [];
+      if ((scores.k1_1 || 0) >= 4) list.push("İleri Biyolojik AAT ve KAAY Uyum Yatırımları");
+      if ((scores.k1_2 || 0) >= 4) list.push("Bozulmayı Önleme İzleme ve Erken Uyarı Protokolü (YSKY)");
+      if ((scores.k1_3 || 0) >= 4) list.push("Korunan Alan / Sulak Alan Tampon Bölge Eylemleri");
+      if ((scores.k1_4 || 0) >= 4) list.push("İçme Suyu Havzası Özel Hüküm ve Koruma Bandı Denetimi");
+      if ((scores.k2_3 || 0) >= 4) list.push("İyi Tarım / Nitrat Eylem Planı ve Noktasal Deşarj Kontrolü");
+      if ((scores.k2_4 || 0) >= 4) list.push("Öncelikli/Tehlikeli Madde Kaynakta Azaltım (IED / BEKRA)");
+      if ((scores.k2_5 || 0) >= 4) list.push("Yeraltı Suyu Kirlilik Eğilimi Tersine Çevirme Programı");
+      if ((scores.k4_2 || 0) >= 4) list.push("Odak Alt Havza (Hotspot) Bütünleşik Eylem Paketi");
+      if (list.length === 0) list.push("Mevcut iyi durumun korunması ve rutin izleme (SÇD Ek V)");
+      return list;
+    }
+
     function calcBasinMetrics(basin) {
       const totalWeight = CRITERIA.reduce((acc, c) => acc + (Number(weights[c.id]) || 0), 0) || 1;
       let weightedSum = 0;
@@ -813,6 +853,10 @@
               </div>
               <div style="margin-top:8px;">
                 ${w.metrics.alerts.map(a => `<span class="tag ${a.cls}">${a.text}</span>`).join("")}
+              </div>
+              <div style="margin-top:10px; padding:8px 10px; background:rgba(255,255,255,0.75); border-radius:8px; border:1px solid #bae6fd; font-size:0.79rem;">
+                <strong style="color:var(--primary-dark);">Önerilen Tedbir Paketi:</strong>
+                ${getRecommendedMeasures(w.basin.scores).map(m => `• ${m}`).join(" &nbsp; ")}
               </div>
               <div class="mini-bars">
                 ${[1,2,3,4].map(cat => `

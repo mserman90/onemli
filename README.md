@@ -1,5 +1,8 @@
 # SÇD (2000/60/EC) ve Türkiye Su Mevzuatı — Havza Önceliklendirme Sistemi (Vercel Web Sürümü)
 
+**🌐 Canlı Yayın:** [https://scd-havza-oncelik-msermans-projects.vercel.app](https://scd-havza-oncelik-msermans-projects.vercel.app)  
+**📄 Akademik Makale ve Kullanım Kılavuzu (PDF):** [https://scd-havza-oncelik-msermans-projects.vercel.app/kilavuz](https://scd-havza-oncelik-msermans-projects.vercel.app/kilavuz)
+
 Avrupa Birliği **2000/60/EC sayılı Su Çerçeve Direktifi (SÇD)** ve **Türkiye'nin zorunlu su yönetimi mevzuatı** kapsamında havza ve alt havzaları **4 ana başlık / 16 hukuki kritere** göre objektif olarak önceliklendiren web tabanlı karar destek sistemi.
 
 ## Canlı Bağlantılar (Vercel)

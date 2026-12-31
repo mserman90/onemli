@@ -1008,6 +1008,44 @@
       5: "5 – Çok Yüksek / Acil"
     };
 
+    function renderLegalLinks(text) {
+      const rules = [
+        ["91/271/EEC", "https://eur-lex.europa.eu/eli/dir/1991/271/oj/eng"],
+        ["91/676/EEC", "https://eur-lex.europa.eu/eli/dir/1991/676/oj/eng"],
+        ["2006/7/EC", "https://eur-lex.europa.eu/eli/dir/2006/7/oj/eng"],
+        ["92/43/EEC", "https://eur-lex.europa.eu/eli/dir/1992/43/oj/eng"],
+        ["2009/147/EC", "https://eur-lex.europa.eu/eli/dir/2009/147/oj/eng"],
+        ["(EU) 2020/2184", "https://eur-lex.europa.eu/eli/dir/2020/2184/oj/eng"],
+        ["2008/105/EC", "https://eur-lex.europa.eu/eli/dir/2008/105/oj/eng"],
+        ["2006/118/EC", "https://eur-lex.europa.eu/eli/dir/2006/118/oj/eng"],
+        ["2010/75/EU (IED)", "https://eur-lex.europa.eu/eli/dir/2010/75/oj/eng"],
+        ["2007/60/EC", "https://eur-lex.europa.eu/eli/dir/2007/60/oj/eng"],
+        ["SÇD", "https://eur-lex.europa.eu/eli/dir/2000/60/oj/eng"],
+        ["KAAY", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=9951&MevzuatTur=7&MevzuatTertip=5"],
+        ["SKKY", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=7221&MevzuatTur=7&MevzuatTertip=5"],
+        ["YSKY", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=16806&MevzuatTur=7&MevzuatTertip=5"],
+        ["2872 s. Çevre Kanunu", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=2872&MevzuatTur=1&MevzuatTertip=5"],
+        ["2873 s. Kanun", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=2873&MevzuatTur=1&MevzuatTertip=5"],
+        ["167 s. Kanun", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=167&MevzuatTur=1&MevzuatTertip=4"],
+        ["Nitrat Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=22650&MevzuatTur=7&MevzuatTertip=5"],
+        ["Yüzme Suyu Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=33845&MevzuatTur=7&MevzuatTertip=5"],
+        ["Sulak Alanların Korunması Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=19560&MevzuatTur=7&MevzuatTertip=5"],
+        ["İçme-Kullanma Suyu Havzalarının Korunması Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=24088&MevzuatTur=7&MevzuatTertip=5"],
+        ["Yüzeysel ve Yeraltı Sularının İzlenmesine Dair Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=19363&MevzuatTur=7&MevzuatTertip=5"],
+        ["Yeraltı Sularının Kirlenmeye Karşı Korunması Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=15998&MevzuatTur=7&MevzuatTertip=5"],
+        ["ÇED Yön.", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39589&MevzuatTur=7&MevzuatTertip=5"],
+        ["BEKRA", "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=31279&MevzuatTur=7&MevzuatTertip=5"],
+        ["Ulusal Su Planı", "https://www.tarimorman.gov.tr/SYGM"],
+        ["NHYP", "https://www.tarimorman.gov.tr/SYGM"]
+      ];
+      let html = escapeHtml(text);
+      rules.forEach(([label, url]) => {
+        const esc = escapeHtml(label).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        html = html.replace(new RegExp(esc, "g"), `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--primary-dark); text-decoration:underline; font-weight:700;">${escapeHtml(label)}</a>`);
+      });
+      return html;
+    }
+
     function renderScoringForm() {
       const container = document.getElementById("scoringContainer");
       const sel = document.getElementById("activeBasinSelect");
@@ -1026,7 +1064,7 @@
           html += `
             <div class="crit-row">
               <div>
-                <div class="crit-name">${c.name}<span class="crit-legal">${c.legal}</span></div>
+                <div class="crit-name">${c.name}<span class="crit-legal">${renderLegalLinks(c.legal)}</span></div>
                 <div class="crit-desc">${c.desc}</div>
                 ${ev ? `<div class="crit-evidence"><strong>Kanıt:</strong> ${escapeHtml(ev)}</div>` : ""}
               </div>
@@ -1072,7 +1110,7 @@
           html += `
             <div class="crit-row" style="grid-template-columns: 2.2fr 1.3fr;">
               <div>
-                <div class="crit-name">${c.name}<span class="crit-legal">${c.legal}</span></div>
+                <div class="crit-name">${c.name}<span class="crit-legal">${renderLegalLinks(c.legal)}</span></div>
               </div>
               <div class="score-control">
                 <input type="range" min="0" max="30" step="0.5" value="${w}"

@@ -453,7 +453,7 @@
     <div class="header-inner">
       <div>
         <h1>SÇD (2000/60/EC) Havza Önceliklendirme Sistemi</h1>
-        <p>M: sürücüsündeki klasör veya dosyaları tarayarak 4 ana başlık / 16 hukuki kritere göre objektif en öncelikli havza seçimi</p>
+        <p>AB Su Çerçeve Direktifi (2000/60/EC) ve Türkiye su mevzuatı kapsamında 4 ana başlık / 16 hukuki kritere göre objektif en öncelikli havza seçimi</p>
       </div>
       <div class="header-actions">
         <a class="btn btn-header" href="/kilavuz" target="_blank" style="text-decoration:none;">Akademik Makale / Kılavuz (PDF)</a>
@@ -469,44 +469,15 @@
     <!-- 3 Adımlı Hızlı Başlangıç Şeridi -->
     <div class="card no-print" style="padding:12px 18px; background:linear-gradient(90deg,#f0f9ff 0%,#f8fafc 100%); border-color:#bae6fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:0.86rem;">
       <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
-        <span><strong style="color:var(--primary);">Adım 1:</strong> M: sürücüsünden klasör veya dosya seçin</span>
+        <span><strong style="color:var(--primary);">Adım 1:</strong> <em>Örnek 4 Havza Yükle</em> veya <em>+ Manuel Havza Ekle</em></span>
         <span style="color:#94a3b8;">→</span>
-        <span><strong style="color:var(--primary);">Adım 2:</strong> <em>Tara ve Puanla</em> butonuna basın</span>
+        <span><strong style="color:var(--primary);">Adım 2:</strong> Kriter puanlarını ve ağırlıklarını ayarlayın</span>
         <span style="color:#94a3b8;">→</span>
-        <span><strong style="color:var(--primary);">Adım 3:</strong> Sıralamayı inceleyip <em>CSV / PDF</em> alın</span>
+        <span><strong style="color:var(--primary);">Adım 3:</strong> Sıralamayı inceleyip <em>CSV / JSON / PDF</em> alın</span>
       </div>
-      <span style="font-size:0.78rem; color:var(--muted);">İlk kez mi kullanıyorsunuz? <strong>Örnek 4 Havza Yükle</strong> ile hemen deneyin.</span>
+      <button class="btn btn-primary btn-sm" onclick="loadDemoData()">Örnek 4 Havza Yükle</button>
     </div>
-
-    <!-- M: Sürücüsü Seçim Paneli -->
-    <div class="card no-print">
-      <div class="card-title">
-        <span>1. Havza Klasörü veya Dosyası Seçimi (M: Sürücüsü)</span>
-        <span id="driveStatus" style="font-size:0.8rem; color:var(--muted); font-weight:500;">Sürücü kontrol ediliyor...</span>
-      </div>
-      <div class="toolbar-grid">
-        <div>
-          <label class="field-label" for="pathInput">Seçili Klasör / Dosya Yolu</label>
-          <div class="path-row">
-            <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar veya M:\Raporlar\HavzaA.csv" />
-            <button class="btn btn-outline" onclick="openBrowserModal()">M: Gözat</button>
-            <button class="btn btn-outline" onclick="pickNative('folder')">Klasör Seç...</button>
-            <button class="btn btn-outline" onclick="pickNative('file')">Dosya Seç...</button>
-          </div>
-        </div>
-        <div>
-          <label class="field-label" for="scanMode">Tarama Modu</label>
-          <div class="path-row">
-            <select id="scanMode">
-              <option value="single">Tek Havza (Klasör / Dosya)</option>
-              <option value="subfolders">Alt Klasörleri Ayrı Havza Olarak Tara</option>
-            </select>
-            <button class="btn btn-primary" id="analyzeBtn" onclick="analyzePath()">Tara ve Puanla</button>
-          </div>
-        </div>
-      </div>
-      <div id="statusToast" class="status-toast"></div>
-    </div>
+    <div id="statusToast" class="status-toast"></div>
 
     <!-- Sekmeler -->
     <div class="tabs no-print">
@@ -797,7 +768,7 @@
 
       const tbody = document.getElementById("rankingBody");
       if (enriched.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. Yukarıdan <strong>M:</strong> sürücüsünde bir klasör/dosya seçip <strong>Tara ve Puanla</strong> butonuna basın veya <strong>Örnek 4 Havza Yükle</strong> ile deneyin.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. <strong>+ Manuel Havza Ekle</strong> veya <strong>Örnek 4 Havza Yükle</strong> butonuna basarak başlayabilirsiniz.</td></tr>`;
       } else if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--muted);">"<strong>${escapeHtml(q)}</strong>" ile eşleşen havza bulunamadı.</td></tr>`;
       } else {
@@ -874,7 +845,7 @@
       const sel = document.getElementById("activeBasinSelect");
       const idx = Number(sel.value);
       if (basins.length === 0 || !basins[idx]) {
-        container.innerHTML = `<div style="padding:20px; color:var(--muted); text-align:center;">Önce bir havza ekleyin veya M: sürücüsünden tarayın.</div>`;
+        container.innerHTML = `<div style="padding:20px; color:var(--muted); text-align:center;">Önce bir havza ekleyin veya örnek verileri yükleyin.</div>`;
         return;
       }
       const b = basins[idx];
@@ -1176,7 +1147,6 @@
     loadSavedWeights();
     renderWeightsForm();
     renderAll();
-    checkDrives();
   </script>
 </body>
 </html>

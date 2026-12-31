@@ -607,7 +607,10 @@
       <div class="card">
         <div class="card-title">
           <span>Seçili Havzanın 16 SÇD Kriterine Göre Değerlendirmesi (0–5 Puan)</span>
-          <select id="activeBasinSelect" onchange="renderScoringForm()" style="min-width:240px;"></select>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span id="scoringLiveBadge" class="tag tag-ok" style="display:none;"></span>
+            <select id="activeBasinSelect" onchange="renderScoringForm()" style="min-width:240px;"></select>
+          </div>
         </div>
         <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
           Otomatik dosya taramasından gelen taslak puanlar aşağıda kanıtlarıyla gösterilir. Uzman değerlendirmesiyle herhangi bir puanı 0 (yok/düşük) ile 5 (çok yüksek öncelik/acil) arasında güncelleyebilirsiniz; sıralama anlık olarak yeniden hesaplanır.
@@ -1115,12 +1118,20 @@
     function renderScoringForm() {
       const container = document.getElementById("scoringContainer");
       const sel = document.getElementById("activeBasinSelect");
+      const badge = document.getElementById("scoringLiveBadge");
       const idx = Number(sel.value);
       if (basins.length === 0 || !basins[idx]) {
+        if (badge) badge.style.display = "none";
         container.innerHTML = `<div style="padding:20px; color:var(--muted); text-align:center;">Önce bir havza ekleyin veya örnek verileri yükleyin.</div>`;
         return;
       }
       const b = basins[idx];
+      if (badge) {
+        const m = calcBasinMetrics(b);
+        badge.style.display = "inline-block";
+        badge.className = "tag " + (m.completenessPct >= 75 ? "tag-ok" : "tag-warn");
+        badge.textContent = `Puan: ${m.totalScore.toFixed(1)} / 100 • Veri: %${m.completenessPct.toFixed(0)} (${m.filledCount}/${CRITERIA.length})`;
+      }
       let html = "";
       [1,2,3,4].forEach(cat => {
         html += `<div class="cat-header ${CATEGORIES[cat].cls}"><span>${CATEGORIES[cat].name}</span></div>`;
@@ -1402,7 +1413,7 @@
 
     function exportCSV() {
       if (basins.length === 0) { showToast("Dışa aktarılacak havza yok.", true); return; }
-      const headers = ["Sıra", "Havza Adı", "Kaynak", "Toplam Puan", "1. Hukuki %", "2. Durum/Risk %", "3. Ekonomik %", "4. Mekânsal %", ...CRITERIA.map(c => c.id), "Uzman Notları"];
+      const headers = ["Sıra", "Havza Adı", "Kaynak", "Toplam Puan", "Veri Tamlığı %", "1. Hukuki %", "2. Durum/Risk %", "3. Ekonomik %", "4. Mekânsal %", ...CRITERIA.map(c => c.id), "Uzman Notları"];
       const enriched = basins.map(b => ({ b, m: calcBasinMetrics(b) })).sort((a,b) => b.m.totalScore - a.m.totalScore);
       const rows = enriched.map((e, i) => {
         const notesSummary = Object.entries(e.b.notes || {})
@@ -1414,6 +1425,7 @@
           `"${(e.b.name || "").replace(/"/g, '""')}"`,
           `"${(e.b.path || "").replace(/"/g, '""')}"`,
           e.m.totalScore.toFixed(2),
+          e.m.completenessPct.toFixed(0),
           e.m.catPct[1].toFixed(2),
           e.m.catPct[2].toFixed(2),
           e.m.catPct[3].toFixed(2),

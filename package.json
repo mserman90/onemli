@@ -1,0 +1,9 @@
+{
+  "name": "scd-havza-onceliklendirme",
+  "version": "1.1.0",
+  "private": true,
+  "description": "AB 2000/60/EC SÇD ve Türkiye su mevzuatı kapsamında havza önceliklendirme karar destek sistemi",
+  "scripts": {
+    "test": "node --test tests/scoring.test.js"
+  }
+}

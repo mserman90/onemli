@@ -1473,8 +1473,24 @@
       if (e.key === "Escape") closeBrowserModal();
     });
 
+    function syncPresetSelectFromWeights() {
+      const ps = document.getElementById("presetSelect");
+      if (!ps) return;
+      const keys = Object.keys(PRESET_LABELS);
+      for (const k of keys) {
+        const pw = computePresetWeights(k);
+        const matches = CRITERIA.every(c => Math.abs((Number(weights[c.id]) || 0) - (Number(pw[c.id]) || 0)) < 0.05);
+        if (matches) {
+          ps.value = k;
+          return;
+        }
+      }
+      ps.value = "custom";
+    }
+
     // Başlangıç
     loadSavedWeights();
+    syncPresetSelectFromWeights();
     loadSavedBasins();
     renderWeightsForm();
     renderAll();

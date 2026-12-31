@@ -348,10 +348,34 @@
       <strong>Not (Veri Tamlığı ve Güvenlik):</strong> Sıralama tablosundaki <em>Veri Tamlığı (%)</em> sütunu her havza için puanlanan kriter oranını gösterir. Tüm hesaplamalar doğrudan tarayıcınızda gerçekleştirilir ve verileriniz diğer kullanıcılarla paylaşılmaz.
     </div>
 
-    <h2>7. Tartışma ve Sınırlılıklar</h2>
+    <h2>7. Avrupa Birliği Üye Ülkelerindeki Sistemlerle Karşılaştırma</h2>
+    <p>2000/60/EC sayılı SÇD kapsamında AB üye ülkelerinde kullanılan başlıca havza ve tedbir önceliklendirme sistemleri ile geliştirilen uygulamanın karşılaştırmalı analizi Tablo 2’de sunulmaktadır.</p>
+    <div class="caption">Tablo 2. Seçili AB üye ülke karar destek sistemleri ile geliştirilen uygulamanın karşılaştırması</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:15%;">Özellik</th>
+          <th style="width:17%;">KRW-Verkenner (NL)</th>
+          <th style="width:17%;">AQUATOOL (ES)</th>
+          <th style="width:17%;">LAWA / RaKon (DE)</th>
+          <th style="width:15%;">WISE / EEA (AB)</th>
+          <th style="width:19%;">Bu Uygulama (SÇD &amp; TR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Temel Amaç</strong></td><td>Tedbirlerin ekolojik ve maliyet etkisini simüle etme</td><td>Su tahsisi, kuraklık ve havza simülasyonu</td><td>Ekolojik durum değerlendirme ve federal uyum</td><td>AB geneli SÇD raporlama ve kıyaslama</td><td>Hızlı, şeffaf ve objektif havza önceliklendirme</td></tr>
+        <tr><td><strong>Hukuki Dayanak</strong></td><td>SÇD (2000/60/EC)</td><td>SÇD + İspanya Su Planı</td><td>SÇD + Almanya Su Yasası (WHG)</td><td>SÇD ve kardeş direktifler</td><td>AB SÇD + Türkiye zorunlu su mevzuatı</td></tr>
+        <tr><td><strong>Yöntem</strong></td><td>Fiziksel/ekolojik etki ve maliyet modelleri</td><td>Optimizasyon ve hidrolojik denge</td><td>Biyolojik/kimyasal indeksleme</td><td>Gösterge tabanlı haritalama</td><td>Normalize WLC (MCDA) + hukuki eşik uyarıları</td></tr>
+        <tr><td><strong>Erişim / Kurulum</strong></td><td>Uzman yazılımı ve eğitim gerektirir</td><td>Masaüstü kurulum / kalibrasyon</td><td>Kurumsal kamu altyapısı</td><td>Merkezi web portalı (salt rapor)</td><td>Sıfır kurulum, tek tıkla web (Vercel)</td></tr>
+        <tr><td><strong>Çıktılar</strong></td><td>Senaryo ve maliyet tabloları</td><td>Hidrolojik zaman serileri, GIS</td><td>Resmî durum sınıflandırma</td><td>AB haritaları ve istatistikler</td><td>Sıralama, 4-kategori grafiği, tedbir paketi, CSV/JSON/PDF</td></tr>
+      </tbody>
+    </table>
+    <p>Geliştirilen uygulama, dinamik hidrolojik/fiziksel simülasyon yapan ağır kurumsal yazılımların yerini almak yerine, bu sistemlerin ve ulusal izleme programlarının ürettiği çıktıları stratejik önceliklendirmeye dönüştüren <strong>tamamlayıcı bir ÇKKA üst katmanı</strong> olarak konumlanmaktadır.</p>
+
+    <h2>8. Tartışma ve Sınırlılıklar</h2>
     <p>Otomatik dosya tarama motoru, anahtar terim yoğunluğuna dayalı <em>taslak</em> puanlar üreterek büyük veri yığınlarında hızlı bir ön eleme sağlar. Ancak taranmış (görüntü tabanlı) PDF belgelerinde OCR uygulanmadığından ve ikili CBS katmanlarının öznitelik tabloları harici sürücü olmadan tam okunamadığından, kritik yasal kararlar öncesinde uzman doğrulaması yapılması zorunludur. Bozulmanın önlenmesi (SÇD Md. 4(1)), tehlikeli öncelikli maddeler (Md. 16) ve içme suyu koruması (Md. 7(3)) için arayüzde kırmızı/sarı uyarı etiketleri üretilerek nicel toplam puanın tek başına hukuki tabanı gölgelemesi engellenmektedir.</p>
 
-    <h2>8. Sonuç</h2>
+    <h2>9. Sonuç</h2>
     <p>Sunulan sistem, AB Su Çerçeve Direktifi (2000/60/EC) ile Türkiye’nin zorunlu su mevzuatını ortak bir karar destek matrisinde birleştirmekte; çoklu dosya formatı desteği, kullanıcı tarafından ayarlanabilir ağırlık yapısı ve izlenebilir kanıt mekanizması ile şeffaf, savunulabilir ve tekrarlanabilir havza önceliklendirmesi sunmaktadır.</p>
 
     <h2>Kaynakça</h2>

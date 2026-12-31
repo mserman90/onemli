@@ -114,27 +114,26 @@
 
   function calcBasinMetrics(basin, weightsObj) {
     const scores = (basin && basin.scores) || {};
+    const totalWeight = CRITERIA.reduce((acc, c) => acc + (Number(weightsObj[c.id]) || 0), 0) || 1;
     let weightedSum = 0;
-    let assessedWeight = 0;
     let filledCount = 0;
     const catSums = { 1: 0, 2: 0, 3: 0, 4: 0 };
     const catMax = { 1: 0, 2: 0, 3: 0, 4: 0 };
 
     CRITERIA.forEach(c => {
       const w = Number(weightsObj[c.id]) || 0;
+      catMax[c.cat] += w;
       const raw = scores[c.id];
       const isAssessed = raw !== null && raw !== undefined && raw !== "" && !Number.isNaN(Number(raw));
       if (isAssessed) {
         const s = Math.max(0, Math.min(5, Number(raw)));
         weightedSum += (s / 5) * w;
-        assessedWeight += w;
         catSums[c.cat] += (s / 5) * w;
-        catMax[c.cat] += w;
         filledCount++;
       }
     });
 
-    const totalScore = assessedWeight > 0 ? (weightedSum / assessedWeight) * 100 : 0;
+    const totalScore = (weightedSum / totalWeight) * 100;
     const catPct = {};
     [1, 2, 3, 4].forEach(cat => {
       catPct[cat] = catMax[cat] > 0 ? (catSums[cat] / catMax[cat]) * 100 : 0;

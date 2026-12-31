@@ -110,7 +110,7 @@ function extractPdfText(buffer) {
   const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
   let match;
   let count = 0;
-  while ((match = streamRe.exec(latin)) !== null && count < 45) {
+  while ((match = streamRe.exec(latin)) !== null && count < 55) {
     count++;
     const rawStream = Buffer.from(match[1], "latin1");
     let inflated = null;
@@ -120,10 +120,18 @@ function extractPdfText(buffer) {
       inflated = rawStream;
     }
     const text = inflated.toString("utf8");
-    const tjMatches = text.match(/\(([^()\\]{3,})\)\s*Tj/g);
-    if (tjMatches) {
-      chunks.push(tjMatches.map(m => m.replace(/^\(|\)\s*Tj$/g, "")).join(" "));
-    } else {
+    const tjSingles = text.match(/\(([^()\\]{2,})\)\s*Tj/g);
+    if (tjSingles) {
+      chunks.push(tjSingles.map(m => m.replace(/^\(|\)\s*Tj$/g, "")).join(" "));
+    }
+    const tjArrays = text.match(/\[([^\]]{4,})\]\s*TJ/g);
+    if (tjArrays) {
+      tjArrays.forEach(arr => {
+        const inner = arr.match(/\(([^()\\]{1,})\)/g);
+        if (inner) chunks.push(inner.map(s => s.slice(1, -1)).join(""));
+      });
+    }
+    if (!tjSingles && !tjArrays) {
       const readable = text.match(/[\p{L}\p{N}\s,.;:()\-/%]{6,}/gu);
       if (readable) chunks.push(readable.slice(0, 120).join(" "));
     }
@@ -151,8 +159,9 @@ async function fetchDriveFileText(file, auth) {
     const buf = Buffer.from(await res.arrayBuffer());
     return extractDocxText(buf);
   }
-  if (isPdfFile(file) && size <= 3500000) {
-    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`, auth);
+  if (isPdfFile(file)) {
+    const extraHeaders = size > 3000000 ? { Range: "bytes=0-2097151" } : {};
+    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media&supportsAllDrives=true`, auth, extraHeaders);
     const buf = Buffer.from(await res.arrayBuffer());
     return extractPdfText(buf);
   }
@@ -161,8 +170,9 @@ async function fetchDriveFileText(file, auth) {
 
 async function scoreFileGroup(groupName, groupPath, files, auth) {
   const contentCandidates = files
-    .filter(f => isTextFile(f) || isDocxFile(f) || (isPdfFile(f) && Number(f.size || 0) <= 3500000))
-    .slice(0, 8);
+    .filter(f => isTextFile(f) || isDocxFile(f) || isPdfFile(f))
+    .sort((a, b) => Number(a.size || 0) - Number(b.size || 0))
+    .slice(0, 6);
 
   const entries = [];
   let analyzedCount = 0;

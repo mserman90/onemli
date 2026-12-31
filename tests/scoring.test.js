@@ -68,7 +68,7 @@ test("calcBasinMetrics distinguishes assessed 0 from unassessed null", () => {
   assert.equal(unassessed.completenessPct, 0);
 
   const partial = calcBasinMetrics({ scores: { k1_1: 5, k1_2: null } }, w);
-  assert.equal(Math.round(partial.totalScore), 100);
+  assert.equal(Math.round(partial.totalScore), w.k1_1);
   assert.equal(partial.filledCount, 1);
 });
 

@@ -458,6 +458,8 @@
       <div class="header-actions">
         <a class="btn btn-header" href="/kilavuz" target="_blank" style="text-decoration:none;">Akademik Makale / Kılavuz (PDF)</a>
         <button class="btn btn-header" onclick="loadDemoData()">Örnek 4 Havza Yükle</button>
+        <button class="btn btn-header" onclick="document.getElementById('importJsonInput').click()">JSON İçe Aktar</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
         <button class="btn btn-header" onclick="exportCSV()">CSV İndir</button>
         <button class="btn btn-header" onclick="exportJSON()">JSON İndir</button>
         <button class="btn btn-header" onclick="window.print()">Rapor Yazdır / PDF</button>
@@ -627,6 +629,61 @@
     let browserState = { currentPath: "M:\\", parentPath: "", selectedPath: "M:\\" };
 
     const WEIGHTS_STORAGE_KEY = "scd_havza_custom_weights_v1";
+    const BASINS_STORAGE_KEY = "scd_havza_saved_basins_v1";
+
+    function loadSavedBasins() {
+      try {
+        const raw = localStorage.getItem(BASINS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) basins = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveBasins() {
+      try { localStorage.setItem(BASINS_STORAGE_KEY, JSON.stringify(basins)); } catch (e) {}
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (data.agirliklar && typeof data.agirliklar === "object") {
+            CRITERIA.forEach(c => {
+              if (typeof data.agirliklar[c.id] === "number" && data.agirliklar[c.id] >= 0) {
+                weights[c.id] = data.agirliklar[c.id];
+              }
+            });
+            saveWeights();
+            renderWeightsForm();
+          }
+          const incoming = Array.isArray(data.havzalar) ? data.havzalar : (Array.isArray(data) ? data : null);
+          if (!incoming || incoming.length === 0) {
+            showToast("JSON dosyasında geçerli havza verisi bulunamadı.", true);
+            return;
+          }
+          basins = incoming.map(item => ({
+            name: item.name || "İsimsiz Havza",
+            path: item.path || "JSON İçe Aktarım",
+            scores: item.scores || {},
+            evidences: item.evidences || {}
+          }));
+          saveBasins();
+          renderAll();
+          renderScoringForm();
+          showToast(`${basins.length} havza ve ağırlık ayarları JSON dosyasından yüklendi.`);
+        } catch (err) {
+          showToast("JSON okunamadı: " + err.message, true);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
 
     function loadSavedWeights() {
       weights = {};
@@ -800,6 +857,8 @@
       const prevVal = sel.value;
       sel.innerHTML = basins.map((b, i) => `<option value="${i}">${escapeHtml(b.name)}</option>`).join("");
       if (prevVal !== "" && basins[prevVal]) sel.value = prevVal;
+
+      saveBasins();
     }
 
     function editBasin(idx) {
@@ -1145,6 +1204,7 @@
 
     // Başlangıç
     loadSavedWeights();
+    loadSavedBasins();
     renderWeightsForm();
     renderAll();
   </script>

@@ -466,6 +466,18 @@
   </header>
 
   <div class="container">
+    <!-- 3 Adımlı Hızlı Başlangıç Şeridi -->
+    <div class="card no-print" style="padding:12px 18px; background:linear-gradient(90deg,#f0f9ff 0%,#f8fafc 100%); border-color:#bae6fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:0.86rem;">
+      <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
+        <span><strong style="color:var(--primary);">Adım 1:</strong> M: sürücüsünden klasör veya dosya seçin</span>
+        <span style="color:#94a3b8;">→</span>
+        <span><strong style="color:var(--primary);">Adım 2:</strong> <em>Tara ve Puanla</em> butonuna basın</span>
+        <span style="color:#94a3b8;">→</span>
+        <span><strong style="color:var(--primary);">Adım 3:</strong> Sıralamayı inceleyip <em>CSV / PDF</em> alın</span>
+      </div>
+      <span style="font-size:0.78rem; color:var(--muted);">İlk kez mi kullanıyorsunuz? <strong>Örnek 4 Havza Yükle</strong> ile hemen deneyin.</span>
+    </div>
+
     <!-- M: Sürücüsü Seçim Paneli -->
     <div class="card no-print">
       <div class="card-title">
@@ -510,7 +522,8 @@
       <div class="card">
         <div class="card-title">
           <span>Havza Öncelik Sıralaması</span>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="searchBasinInput" placeholder="Havza ara..." oninput="renderAll()" style="padding:5px 10px; font-size:0.82rem; min-width:170px;" />
             <button class="btn btn-outline btn-sm" onclick="addManualBasin()">+ Manuel Havza Ekle</button>
             <button class="btn btn-danger-outline btn-sm" onclick="clearBasins()">Listeyi Temizle</button>
           </div>
@@ -775,12 +788,22 @@
         winnerBox.innerHTML = "";
       }
 
-      // Ranking Table
+      // Ranking Table (with optional search filter)
+      const q = (document.getElementById("searchBasinInput")?.value || "").trim().toLowerCase();
+      const filtered = q ? enriched.filter(item =>
+        (item.basin.name || "").toLowerCase().includes(q) ||
+        (item.basin.path || "").toLowerCase().includes(q)
+      ) : enriched;
+
       const tbody = document.getElementById("rankingBody");
       if (enriched.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. Yukarıdan <strong>M:</strong> sürücüsünde bir klasör/dosya seçip <strong>Tara ve Puanla</strong> butonuna basın veya <strong>Örnek 4 Havza Yükle</strong> ile deneyin.</td></tr>`;
+      } else if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--muted);">"<strong>${escapeHtml(q)}</strong>" ile eşleşen havza bulunamadı.</td></tr>`;
       } else {
-        tbody.innerHTML = enriched.map((item, rank) => `
+        tbody.innerHTML = filtered.map((item) => {
+          const rank = enriched.indexOf(item);
+          return `
           <tr class="${rank === 0 ? "rank-1" : ""}">
             <td><span class="rank-pill">${rank + 1}</span></td>
             <td>
@@ -797,8 +820,8 @@
               <button class="btn btn-outline btn-sm" onclick="editBasin(${item.idx})">Puanla</button>
               <button class="btn btn-danger-outline btn-sm" onclick="removeBasin(${item.idx})">Sil</button>
             </td>
-          </tr>
-        `).join("");
+          </tr>`;
+        }).join("");
       }
 
       // Select dropdown
@@ -837,6 +860,15 @@
       editBasin(basins.length - 1);
     }
 
+    const SCORE_LABELS = {
+      0: "0 – Yok / Bilgi Yok",
+      1: "1 – Çok Düşük",
+      2: "2 – Düşük",
+      3: "3 – Orta",
+      4: "4 – Yüksek",
+      5: "5 – Çok Yüksek / Acil"
+    };
+
     function renderScoringForm() {
       const container = document.getElementById("scoringContainer");
       const sel = document.getElementById("activeBasinSelect");
@@ -862,11 +894,14 @@
               <div style="font-size:0.8rem; color:var(--muted); text-align:center;">
                 Ağırlık<br/><strong style="color:var(--text); font-size:0.95rem;">${weights[c.id]}</strong>
               </div>
-              <div class="score-control">
-                <span style="font-size:0.75rem; color:var(--muted);">0</span>
-                <input type="range" min="0" max="5" step="1" value="${val}"
-                  oninput="updateScore(${idx}, '${c.id}', this.value, this.nextElementSibling)" />
-                <span class="score-val">${val}</span>
+              <div>
+                <div class="score-control">
+                  <span style="font-size:0.75rem; color:var(--muted);">0</span>
+                  <input type="range" min="0" max="5" step="1" value="${val}"
+                    oninput="updateScore(${idx}, '${c.id}', this.value, this.nextElementSibling, this.parentElement.nextElementSibling)" />
+                  <span class="score-val">${val}</span>
+                </div>
+                <div style="font-size:0.74rem; color:var(--muted); text-align:center; margin-top:2px;">${SCORE_LABELS[val] || ""}</div>
               </div>
             </div>`;
         });
@@ -874,9 +909,11 @@
       container.innerHTML = html;
     }
 
-    function updateScore(basinIdx, critId, val, labelEl) {
-      basins[basinIdx].scores[critId] = Number(val);
-      if (labelEl) labelEl.textContent = val;
+    function updateScore(basinIdx, critId, val, labelEl, textEl) {
+      const n = Number(val);
+      basins[basinIdx].scores[critId] = n;
+      if (labelEl) labelEl.textContent = n;
+      if (textEl) textEl.textContent = SCORE_LABELS[n] || "";
       renderAll();
     }
 

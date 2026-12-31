@@ -492,6 +492,19 @@
     <div id="tab-ranking" class="tab-panel active">
       <div id="winnerContainer"></div>
 
+      <div id="chartContainer" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Havza Karşılaştırma Grafiği (4 Ana Başlık %)</span>
+          <span style="font-size:0.78rem; color:var(--muted); font-weight:500;">
+            <span style="display:inline-block;width:10px;height:10px;background:#0f766e;border-radius:2px;margin-right:3px;"></span>1. Hukuki
+            <span style="display:inline-block;width:10px;height:10px;background:#b45309;border-radius:2px;margin:0 3px 0 8px;"></span>2. Durum/Risk
+            <span style="display:inline-block;width:10px;height:10px;background:#4338ca;border-radius:2px;margin:0 3px 0 8px;"></span>3. Ekonomik
+            <span style="display:inline-block;width:10px;height:10px;background:#0369a1;border-radius:2px;margin:0 3px 0 8px;"></span>4. Mekânsal
+          </span>
+        </div>
+        <div id="chartBars"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>Havza Öncelik Sıralaması</span>
@@ -511,6 +524,7 @@
                 <th>2. Durum/Risk</th>
                 <th>3. Ekonomik</th>
                 <th>4. Mekânsal</th>
+                <th>Veri Tamlığı</th>
                 <th>Toplam Puan</th>
                 <th>Hukuki Taban / Uyarılar</th>
                 <th class="no-print" style="width:140px;">İşlem</th>
@@ -774,7 +788,10 @@
       if ((basin.scores.k4_1 || 0) >= 4) alerts.push({ text: "Sınıraşan Etki (Md. 3/13)", cls: "tag-warn" });
       if (alerts.length === 0) alerts.push({ text: "Kritik ihlal bayrağı yok", cls: "tag-ok" });
 
-      return { totalScore, catPct, alerts };
+      const filledCount = CRITERIA.filter(c => Number(basin.scores[c.id]) > 0).length;
+      const completenessPct = (filledCount / CRITERIA.length) * 100;
+
+      return { totalScore, catPct, alerts, filledCount, completenessPct };
     }
 
     function renderAll() {
@@ -816,6 +833,30 @@
         winnerBox.innerHTML = "";
       }
 
+      // Visual Comparison Chart
+      const chartBox = document.getElementById("chartContainer");
+      const chartBars = document.getElementById("chartBars");
+      if (enriched.length > 0) {
+        chartBox.style.display = "block";
+        chartBars.innerHTML = enriched.map(item => `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; margin-bottom:4px;">
+              <span>${escapeHtml(item.basin.name)}</span>
+              <span style="color:var(--primary-dark);">${item.metrics.totalScore.toFixed(1)} / 100</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+              ${[1,2,3,4].map(cat => `
+                <div title="${CATEGORIES[cat].name}: %${item.metrics.catPct[cat].toFixed(1)}" style="background:#e2e8f0; border-radius:4px; height:10px; overflow:hidden;">
+                  <div style="height:100%; width:${item.metrics.catPct[cat]}%; background:${CATEGORIES[cat].color};"></div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      } else {
+        chartBox.style.display = "none";
+      }
+
       // Ranking Table (with optional search filter)
       const q = (document.getElementById("searchBasinInput")?.value || "").trim().toLowerCase();
       const filtered = q ? enriched.filter(item =>
@@ -825,9 +866,9 @@
 
       const tbody = document.getElementById("rankingBody");
       if (enriched.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. <strong>+ Manuel Havza Ekle</strong> veya <strong>Örnek 4 Havza Yükle</strong> butonuna basarak başlayabilirsiniz.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:32px; color:var(--muted);">Henüz havza eklenmedi. <strong>+ Manuel Havza Ekle</strong> veya <strong>Örnek 4 Havza Yükle</strong> butonuna basarak başlayabilirsiniz.</td></tr>`;
       } else if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--muted);">"<strong>${escapeHtml(q)}</strong>" ile eşleşen havza bulunamadı.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px; color:var(--muted);">"<strong>${escapeHtml(q)}</strong>" ile eşleşen havza bulunamadı.</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map((item) => {
           const rank = enriched.indexOf(item);
@@ -842,6 +883,7 @@
             <td>%${item.metrics.catPct[2].toFixed(1)}</td>
             <td>%${item.metrics.catPct[3].toFixed(1)}</td>
             <td>%${item.metrics.catPct[4].toFixed(1)}</td>
+            <td><span class="tag ${item.metrics.completenessPct >= 75 ? "tag-ok" : "tag-warn"}" title="${item.metrics.filledCount}/16 kriter puanlandı">%${item.metrics.completenessPct.toFixed(0)} (${item.metrics.filledCount}/16)</span></td>
             <td><strong style="font-size:1rem; color:var(--primary-dark);">${item.metrics.totalScore.toFixed(1)}</strong></td>
             <td>${item.metrics.alerts.map(a => `<span class="tag ${a.cls}">${a.text}</span>`).join("")}</td>
             <td class="no-print">

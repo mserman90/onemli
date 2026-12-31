@@ -7,7 +7,8 @@ const {
   computePresetWeights,
   getRecommendedMeasures,
   calcBasinMetrics,
-  computeSensitivityMatrix
+  computeSensitivityMatrix,
+  scoreTextByCriteria
 } = require("../scoring.js");
 
 test("default weights sum to 100 across 16 criteria", () => {
@@ -86,4 +87,13 @@ test("computeSensitivityMatrix ranks basins across all 8 presets", () => {
   assert.equal(res.rows[0].avgRank, 1);
   assert.equal(res.rows[1].name, "Low");
   assert.equal(res.rows[1].winCount, 0);
+});
+
+test("scoreTextByCriteria extracts hits, respects negation, and leaves unmatched as null", () => {
+  const res = scoreTextByCriteria([
+    { name: "Sakarya_NHYP.pdf", text: "NHYP kapsaminda risk altinda ve 2027 hedefe ulaşamama durumu vardir. Bozulma yoktur." }
+  ]);
+  assert.ok(res.scores.k2_2 >= 2);
+  assert.equal(res.scores.k1_2, 0);
+  assert.equal(res.scores.k3_4, null);
 });

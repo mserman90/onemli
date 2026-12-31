@@ -538,6 +538,126 @@ try {
                     Send-Json $Response @{ selected = $false; path = "" }
                 }
             }
+            elseif ($UrlPath -eq "/api/drive" -and $Request.HttpMethod -eq "POST") {
+                $body = Read-RequestBody $Request
+                $payload = $body | ConvertFrom-Json
+                $action = if ($payload.action) { [string]$payload.action } else { "analyze" }
+                $folderId = [string]$payload.folderId
+                if ($folderId -match "/folders/([a-zA-Z0-9_-]+)") { $folderId = $Matches[1] }
+                elseif ($folderId -match "[?&]id=([a-zA-Z0-9_-]+)") { $folderId = $Matches[1] }
+                if ([string]::IsNullOrWhiteSpace($folderId)) { $folderId = "19tlYdxRd11kXmrU1J7GJIqcA4FJwWSH7" }
+                $mode = if ($payload.mode) { [string]$payload.mode } else { "subfolders" }
+                $apiKey = if ($payload.apiKey) { [string]$payload.apiKey } else { [string]$env:GOOGLE_DRIVE_API_KEY }
+                $accessToken = if ($payload.accessToken) { [string]$payload.accessToken } else { [string]$env:GOOGLE_DRIVE_ACCESS_TOKEN }
+
+                $gdriveCmd = Get-Command gdrive -ErrorAction SilentlyContinue
+                $useCli = [string]::IsNullOrWhiteSpace($apiKey) -and [string]::IsNullOrWhiteSpace($accessToken) -and ($null -ne $gdriveCmd)
+
+                if (-not $useCli -and [string]::IsNullOrWhiteSpace($apiKey) -and [string]::IsNullOrWhiteSpace($accessToken)) {
+                    Send-Json $Response @{ error = "Google Drive erişimi için API Anahtarı, OAuth Token veya yerel gdrive oturumu gereklidir." } 400
+                } else {
+                    function Get-DriveChildrenLocal {
+                        param([string]$Fid)
+                        if ($useCli) {
+                            $raw = & $gdriveCmd.Source readonly ls $Fid --json 2>$null
+                            if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($raw)) { return @() }
+                            $parsed = $raw | ConvertFrom-Json
+                            return @($parsed)
+                        } else {
+                            $q = [Uri]::EscapeDataString("'$Fid' in parents and trashed = false")
+                            $u = "https://www.googleapis.com/drive/v3/files?q=$q&fields=files(id,name,mimeType,size)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true"
+                            $headers = @{}
+                            if ($accessToken) { $headers["Authorization"] = "Bearer $accessToken" }
+                            else { $u += "&key=" + [Uri]::EscapeDataString($apiKey) }
+                            $resp = Invoke-RestMethod -Uri $u -Headers $headers -Method Get
+                            return @($resp.files)
+                        }
+                    }
+
+                    function Get-DriveFolderNameLocal {
+                        param([string]$Fid)
+                        if ($useCli) {
+                            $raw = & $gdriveCmd.Source readonly info $Fid --json 2>$null
+                            if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($raw)) {
+                                return ($raw | ConvertFrom-Json).name
+                            }
+                            return $Fid
+                        } else {
+                            $u = "https://www.googleapis.com/drive/v3/files/${Fid}?fields=id,name&supportsAllDrives=true"
+                            $headers = @{}
+                            if ($accessToken) { $headers["Authorization"] = "Bearer $accessToken" }
+                            else { $u += "&key=" + [Uri]::EscapeDataString($apiKey) }
+                            $resp = Invoke-RestMethod -Uri $u -Headers $headers -Method Get
+                            return $resp.name
+                        }
+                    }
+
+                    if ($action -eq "list") {
+                        $fname = Get-DriveFolderNameLocal $folderId
+                        $children = Get-DriveChildrenLocal $folderId
+                        $folders = @($children | Where-Object { $_.mimeType -eq "application/vnd.google-apps.folder" } | ForEach-Object { @{ id = $_.id; name = $_.name } })
+                        $files = @($children | Where-Object { $_.mimeType -ne "application/vnd.google-apps.folder" } | ForEach-Object { @{ id = $_.id; name = $_.name; mimeType = $_.mimeType; sizeKB = if ($_.size) { [math]::Round([double]$_.size / 1024, 1) } else { 0 } } })
+                        Send-Json $Response @{ folderId = $folderId; folderName = $fname; folders = $folders; files = $files }
+                    } else {
+                        $targets = @()
+                        if ($mode -eq "subfolders") {
+                            $children = Get-DriveChildrenLocal $folderId
+                            $targets = @($children | Where-Object { $_.mimeType -eq "application/vnd.google-apps.folder" } | Select-Object -First 25)
+                        } else {
+                            $fname = Get-DriveFolderNameLocal $folderId
+                            $targets = @(@{ id = $folderId; name = $fname })
+                        }
+
+                        $negPatterns = @("yoktur", "bulunmamaktadır", "bulunmamaktadir", "tespit edilmemiştir", "tespit edilmemistir", "risk altında değildir", "risk altinda degildir", "bozulma yok", "sorun yok")
+                        $results = @()
+                        foreach ($t in $targets) {
+                            $tChildren = Get-DriveChildrenLocal $t.id
+                            $tFiles = @($tChildren | Where-Object { $_.mimeType -ne "application/vnd.google-apps.folder" })
+                            $allText = (($tFiles | ForEach-Object { $_.name }) -join "`n").ToLowerInvariant()
+                            $scores = @{}
+                            $evidences = @{}
+                            $matchCounts = @{}
+                            foreach ($c in $CriteriaDefs) {
+                                $hits = 0; $negHits = 0; $hitKws = @()
+                                foreach ($kw in $c.keywords) {
+                                    $idx = $allText.IndexOf($kw)
+                                    if ($idx -ge 0) {
+                                        $ctxStart = [math]::Max(0, $idx - 30)
+                                        $ctxLen = [math]::Min($allText.Length - $ctxStart, $kw.Length + 90)
+                                        $ctx = $allText.Substring($ctxStart, $ctxLen)
+                                        $isNeg = $false
+                                        foreach ($np in $negPatterns) { if ($ctx.Contains($np)) { $isNeg = $true; break } }
+                                        if ($isNeg) { $negHits++ } else { $hits++; if ($hitKws.Count -lt 4) { $hitKws += $kw } }
+                                    }
+                                }
+                                $sc = $null
+                                if ($hits -eq 0 -and $negHits -gt 0) { $sc = 0 }
+                                elseif ($hits -eq 1) { $sc = 1 }
+                                elseif ($hits -le 3 -and $hits -gt 0) { $sc = 2 }
+                                elseif ($hits -le 5 -and $hits -gt 0) { $sc = 3 }
+                                elseif ($hits -le 8 -and $hits -gt 0) { $sc = 4 }
+                                elseif ($hits -gt 8) { $sc = 5 }
+                                $scores[$c.id] = $sc
+                                $matchCounts[$c.id] = $hits
+                                if ($hitKws.Count -gt 0) { $evidences[$c.id] = "$hits anahtar terim eşleşti ($($hitKws -join ', '))" }
+                                else { $evidences[$c.id] = "Drive dosya adlarında doğrudan eşleşme yok (uzman değerlendirmesi önerilir)" }
+                            }
+                            $results += @{
+                                name = $t.name
+                                path = "Google Drive • $($t.id)"
+                                isFolder = $true
+                                totalFilesFound = $tFiles.Count
+                                filesAnalyzed = $tFiles.Count
+                                fileList = @($tFiles | Select-Object -First 25 | ForEach-Object { $_.name })
+                                scores = $scores
+                                matchCounts = $matchCounts
+                                evidences = $evidences
+                            }
+                        }
+                        Send-Json $Response @{ count = $results.Count; basins = @($results) }
+                    }
+                }
+            }
             elseif ($UrlPath -eq "/api/analyze" -and $Request.HttpMethod -eq "POST") {
                 $body = Read-RequestBody $Request
                 $payload = $body | ConvertFrom-Json

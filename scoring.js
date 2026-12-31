@@ -189,15 +189,106 @@
     return { presets: presetKeys, rows: matrix };
   }
 
+  const CRITERIA_KEYWORDS = {
+    k1_1: ["kentsel atıksu", "kentsel atiksu", "kaay", "nitrat", "içme suyu", "icme suyu", "yüzme suyu", "yuzme suyu", "skky", "2872", "çevre kanunu", "kuşlar", "habitat", "ek vi", "temel tedbir", "uyum", "direktif", "91/271", "91/676", "98/83", "2006/7", "mevzuat", "arıtma", "aritma", "deşarj standardı"],
+    k1_2: ["bozulma", "non-deterioration", "kötüleşme", "kotulesme", "madde 4(1)", "ysky", "yerüstü su kalitesi", "iyi durum", "yüksek durum", "koruma", "sınıf düşüşü", "statü kaybı", "bozulmanın önlenmesi"],
+    k1_3: ["korunan alan", "natura 2000", "hassas alan", "besin maddesi", "duyarlı alan", "sulak alan", "2873", "ek iv", "özel koruma", "sucul tür", "yüzme alanı", "sit alanı", "milli park", "ramsar", "kuş cenneti"],
+    k1_4: ["içme suyu", "icme suyu", "insan tüketimi", "su çekimi", "madde 7", "2020/2184", "arıtma düzeyi", "baraj gölü", "kaynak suyu", "içme suyu havzası", "mutlak koruma", "kısa mesafe", "orta mesafe", "uzun mesafe", "özel hüküm"],
+    k2_1: ["ekolojik durum", "kimyasal durum", "miktar durumu", "zayıf durum", "kötü durum", "orta durum", "ek v", "ysky", "sınıflandırma", "izleme", "biyolojik kalite", "fizikokimyasal", "hidromorfolojik durum"],
+    k2_2: ["risk", "risk altında", "hedefe ulaşamama", "2027", "ek ii", "nhyp", "muhtemelen risk", "yüksek risk", "kritik", "başarısızlık", "planlama dönemi", "çevresel hedef"],
+    k2_3: ["noktasal", "yayılı", "kirlilik", "baskı", "baraj", "kanalizasyon", "taşkın", "hidromorfolojik", "su çekimi", "akış regülasyonu", "tarımsal", "sanayi", "ied", "bekra", "skky", "deşarj", "kaynakta kontrol"],
+    k2_4: ["öncelikli madde", "tehlikeli", "2008/105", "çks", "eqs", "ağır metal", "cıva", "kadmiyum", "kurşun", "nikel", "pestisit", "pah", "madde 16", "emisyon", "kademeli azaltma", "durdurma", "mikrokirletici"],
+    k2_5: ["yeraltı suyu", "yeralti suyu", "2006/118", "167 sayılı", "akifer", "trend", "eğilim", "tersine çevirme", "artış eğilimi", "nitrat artışı", "tuzlanma", "intrüzyon", "kuyular", "yeraltı kirlilik"],
+    k3_1: ["maliyet-etkin", "maliyet etkin", "ek iii", "tedbirler programı", "tedbir maliyeti", "yatırım", "bütçe", "fayda-maliyet", "optimizasyon", "en düşük maliyet", "cost-effective"],
+    k3_2: ["kirleten öder", "2872", "maliyet geri kazanım", "fiyatlandırma", "su ücreti", "tarife", "madde 9", "2560", "5216", "5393", "kaynak maliyeti", "çevresel maliyet", "sübvansiyon"],
+    k3_3: ["teknik uygulanabilir", "süre uzatımı", "doğal koşul", "iyileşme süresi", "madde 4(4)", "madde 4(5)", "daha düşük hedef", "imkansız", "imkânsız", "jeolojik", "istisna"],
+    k3_4: ["orantısız maliyet", "orantisiz maliyet", "muafiyet", "ekonomik yük", "sosyo-ekonomik", "maliyet aşımı", "ödeme gücü", "istisna", "revizyon"],
+    k3_5: ["üstün kamu yararı", "madde 4(7)", "2007/60", "çed", "yeni modifikasyon", "fiziksel değişiklik", "hes", "baraj projesi", "taşkın koruma", "kuraklık", "alternatif", "azaltım tedbiri", "sürdürülebilir kalkınma"],
+    k4_1: ["sınıraşan", "sinirasan", "uluslararası", "komşu ülke", "ortak planlama", "madde 3", "madde 13", "transboundary", "koordinasyon", "havza anlaşması"],
+    k4_2: ["kümülatif", "kumulatif", "birikimli", "odak alt havza", "alt havza", "aşağı havza", "geçiş suyu", "kıyı suyu", "delta", "ek vii", "ulusal su planı", "havza ölçekli", "sıcak nokta", "hotspot"]
+  };
+
+  const NEGATION_PATTERNS = [
+    "yoktur", "bulunmamaktadır", "bulunmamaktadir",
+    "tespit edilmemiştir", "tespit edilmemistir",
+    "risk altında değildir", "risk altinda degildir",
+    "bozulma yok", "sorun yok"
+  ];
+
+  function scoreTextByCriteria(fileEntries) {
+    const entries = Array.isArray(fileEntries) ? fileEntries : [];
+    const combined = entries.map(e => `${e.name || ""}\n${e.text || ""}`.toLowerCase()).join("\n");
+    const scores = {};
+    const evidences = {};
+    const matchCounts = {};
+
+    CRITERIA.forEach(c => {
+      const kws = CRITERIA_KEYWORDS[c.id] || [];
+      let hits = 0;
+      let negatedHits = 0;
+      const hitKeywords = [];
+      const samples = [];
+
+      kws.forEach(kw => {
+        if (!combined) return;
+        const idx = combined.indexOf(kw);
+        if (idx >= 0) {
+          const sentStart = Math.max(0, combined.lastIndexOf(".", idx) + 1, idx - 30);
+          const nextDot = combined.indexOf(".", idx + kw.length);
+          const sentEnd = nextDot >= 0 ? Math.min(nextDot + 1, idx + kw.length + 60) : idx + kw.length + 60;
+          const ctx = combined.slice(sentStart, sentEnd);
+          const isNegated = NEGATION_PATTERNS.some(np => ctx.includes(np));
+          if (isNegated) {
+            negatedHits++;
+          } else {
+            hits++;
+            if (hitKeywords.length < 4) hitKeywords.push(kw);
+            if (samples.length < 3) {
+              const matchedFile = entries.find(e => (`${e.name || ""}\n${e.text || ""}`.toLowerCase()).includes(kw));
+              if (matchedFile) {
+                const tag = `${matchedFile.name}: '${kw}'`;
+                if (!samples.includes(tag)) samples.push(tag);
+              }
+            }
+          }
+        }
+      });
+
+      let score = null;
+      if (hits === 0 && negatedHits > 0) score = 0;
+      else if (hits === 1) score = 1;
+      else if (hits > 1 && hits <= 3) score = 2;
+      else if (hits > 3 && hits <= 5) score = 3;
+      else if (hits > 5 && hits <= 8) score = 4;
+      else if (hits > 8) score = 5;
+
+      scores[c.id] = score;
+      matchCounts[c.id] = hits;
+      if (hitKeywords.length > 0) {
+        const negNote = negatedHits > 0 ? ` (${negatedHits} olumsuz bağlam hariç tutuldu)` : "";
+        const sampleStr = samples.length > 0 ? ` | Kaynak: ${samples.join("; ")}` : "";
+        evidences[c.id] = `${hits} anahtar terim eşleşti (${hitKeywords.join(", ")})${negNote}${sampleStr}`;
+      } else if (negatedHits > 0) {
+        evidences[c.id] = `Terimler yalnızca olumsuz bağlamda geçti (${negatedHits} eşleşme hariç tutuldu)`;
+      } else {
+        evidences[c.id] = "Dosyalarda doğrudan eşleşen kanıt bulunamadı (uzman değerlendirmesi önerilir)";
+      }
+    });
+
+    return { scores, evidences, matchCounts };
+  }
+
   return {
     CATEGORIES,
     CRITERIA,
+    CRITERIA_KEYWORDS,
     PRESET_LABELS,
     computeDefaultWeights,
     computeNormalizedWeights,
     computePresetWeights,
     getRecommendedMeasures,
     calcBasinMetrics,
-    computeSensitivityMatrix
+    computeSensitivityMatrix,
+    scoreTextByCriteria
   };
 }));

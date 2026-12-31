@@ -212,13 +212,57 @@
       <li><strong>Türkiye Mevzuatı:</strong> 2872 sayılı Çevre Kanunu, 167 sayılı Yeraltı Suları Hakkında Kanun, 2873 sayılı Milli Parklar Kanunu, 2560/5216/5393 sayılı su tarifesi ve mahalli idare kanunları, Yerüstü Su Kalitesi Yönetmeliği (YSKY), Su Kirliliği Kontrolü Yönetmeliği (SKKY), Kentsel Atıksu Arıtımı Yönetmeliği (KAAY), Tarımsal Kaynaklı Nitrat Kirliliğine Karşı Suların Korunması Yönetmeliği, İçme-Kullanma Suyu Havzalarının Korunmasına Dair Yönetmelik, Yüzeysel Suların ve Yeraltı Sularının İzlenmesine Dair Yönetmelik, Yeraltı Sularının Kirlenmeye ve Bozulmaya Karşı Korunması Hakkında Yönetmelik, Sulak Alanların Korunması Yönetmeliği, Yüzme Suyu Kalitesi Yönetmeliği, BEKRA ve ÇED Yönetmelikleri.</li>
     </ul>
 
-    <h2>3. Yöntem ve Sistem Mimarisi</h2>
-    <p>Uygulama, Python veya Node.js gibi ek kurulumlar gerektirmeyen iki katmanlı yerel bir mimariye sahiptir: (1) <code>server.ps1</code> ile çalışan yerel PowerShell HTTP sunucusu (<code>http://localhost:8765/</code>) ve dosya tarama motoru; (2) <code>index.html</code> ile sunulan tek sayfalık etkileşimli web arayüzü.</p>
-    <p>Her bir havza veya alt havza için ağırlıklı öncelik puanı <em>S<sub>i</sub></em>, normalize edilmiş ağırlıklı doğrusal birleştirme (Weighted Linear Combination) denklemiyle 0–100 ölçeğinde hesaplanır:</p>
+    <h2>3. Yöntem, Akademik Dayanaklar ve Hesaplama Mimarisi</h2>
+    <p>Uygulama, Python veya Node.js gibi ek kurulumlar gerektirmeyen hafif bir mimariye sahiptir. Karar destek motoru, çok kriterli karar analizi (ÇKKA / <em>Multi-Criteria Decision Analysis – MCDA</em>) literatüründe yaygın biçimde kabul gören <strong>Ağırlıklı Doğrusal Birleştirme (Weighted Linear Combination – WLC)</strong> yöntemine dayanmaktadır (Malczewski, 1999; Saaty, 1980).</p>
+
+    <h3>3.1. Normalizasyon ve Ağırlıklı Toplam Puan Hesaplaması</h3>
+    <p>Her bir havza veya alt havzanın (<em>i</em>) her bir kriterden (<em>j &isin; {1,…,16}</em>) aldığı 0–5 aralığındaki sıralı (ordinal) puan <em>p<sub>i,j</sub></em>, önce <code>[0, 1]</code> aralığına doğrusal olarak normalize edilir:</p>
     <div class="formula-box">
-      S<sub>i</sub> = 100 × [ &Sigma;<sub>j=1</sub><sup>16</sup> ( w<sub>j</sub> × ( p<sub>i,j</sub> / 5 ) ) ] / [ &Sigma;<sub>j=1</sub><sup>16</sup> w<sub>j</sub> ]
+      n<sub>i,j</sub> = p<sub>i,j</sub> / 5 &nbsp;&nbsp;(0 &le; n<sub>i,j</sub> &le; 1)
     </div>
-    <p>Burada <em>p<sub>i,j</sub> &isin; {0,1,2,3,4,5}</em>, <em>i</em> havzasının <em>j</em> kriterinden aldığı kanıt/uzman puanını; <em>w<sub>j</sub> &ge; 0</em> ise kullanıcının ayarlayabildiği ve varsayılan toplamı 100 olan kriter ağırlığını ifade etmektedir. Otomatik tarama aşamasında dosya içeriklerinden elde edilen anahtar terim eşleşmeleri 0–5 ölçeğinde taslak puana dönüştürülür ve kaynak dosya adlarıyla birlikte kullanıcıya sunulur.</p>
+    <p>Ardından kullanıcı tarafından belirlenen ham ağırlıklar <em>w<sub>j</sub> &ge; 0</em>, toplamları 100 olacak şekilde normalize edilerek etkin ağırlıklara (<em>w′<sub>j</sub></em>) dönüştürülür:</p>
+    <div class="formula-box">
+      w′<sub>j</sub> = 100 × ( w<sub>j</sub> / &Sigma;<sub>m=1</sub><sup>16</sup> w<sub>m</sub> )
+    </div>
+    <p>Havzanın 0–100 ölçeğindeki toplam öncelik puanı <em>S<sub>i</sub></em> şu denklemle hesaplanır:</p>
+    <div class="formula-box">
+      S<sub>i</sub> = &Sigma;<sub>j=1</sub><sup>16</sup> ( w′<sub>j</sub> × n<sub>i,j</sub> ) = 100 × [ &Sigma;<sub>j=1</sub><sup>16</sup> ( w<sub>j</sub> × ( p<sub>i,j</sub> / 5 ) ) ] / [ &Sigma;<sub>j=1</sub><sup>16</sup> w<sub>j</sub> ]
+    </div>
+
+    <h3>3.2. Ana Başlık (Kategori) Alt Puanları</h3>
+    <p>Karar vericinin yalnızca tekil toplam puana değil, dört hukuki boyuttaki performansa da bakabilmesi için her bir kategori <em>k &isin; {1,2,3,4}</em> için ayrı başarı/öncelik yüzdesi <em>C<sub>i,k</sub></em> hesaplanır:</p>
+    <div class="formula-box">
+      C<sub>i,k</sub> = 100 × [ &Sigma;<sub>j &isin; K<sub>k</sub></sub> ( w<sub>j</sub> × ( p<sub>i,j</sub> / 5 ) ) ] / [ &Sigma;<sub>j &isin; K<sub>k</sub></sub> w<sub>j</sub> ]
+    </div>
+
+    <h3>3.3. Sıralı (Ordinal) 0–5 Puanlama Ölçeği ve Kanıt Eşleştirme</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:10%;">Puan</th>
+          <th style="width:24%;">Nitel Karşılık</th>
+          <th style="width:30%;">Otomatik Eşleşme Aralığı</th>
+          <th style="width:36%;">Karar Anlamı</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>0</strong></td><td>Yok / Bilgi Yok</td><td>0 anahtar terim</td><td>Belgede kanıt yok veya baskı/risk bulunmuyor</td></tr>
+        <tr><td><strong>1</strong></td><td>Çok Düşük</td><td>1 anahtar terim</td><td>Sınırlı/izleme düzeyi öncelik</td></tr>
+        <tr><td><strong>2</strong></td><td>Düşük</td><td>2–3 anahtar terim</td><td>Düşük yoğunluklu baskı veya dolaylı ilgi</td></tr>
+        <tr><td><strong>3</strong></td><td>Orta</td><td>4–5 anahtar terim</td><td>Belirgin etki; planlama döneminde izlenmeli</td></tr>
+        <tr><td><strong>4</strong></td><td>Yüksek</td><td>6–8 anahtar terim</td><td>Yüksek öncelik; hukuki uyarı eşiği tetiklenir</td></tr>
+        <tr><td><strong>5</strong></td><td>Çok Yüksek / Acil</td><td>9+ anahtar terim</td><td>Acil müdahale ve odak alt havza önceliği</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.4. Telafi Edilemez (Non-Compensatory) Hukuki Taban Uyarıları</h3>
+    <p>Salt telafi edici (<em>compensatory</em>) WLC modellerinde, ekonomik veya mekânsal puanların yüksek olması hukuki zorunluluk ihlallerini istatistiksel olarak maskeleyebilir. Bu yöntemsel sınırlılığı aşmak için sistem, toplam puandan bağımsız olarak şu <strong>kırmızı/sarı hukuki eşik bayraklarını</strong> üretir:</p>
+    <ul>
+      <li><strong>Bozulma Riski (AB SÇD Md. 4(1) / TR YSKY):</strong> <code>p<sub>i, K1.2</sub> &ge; 4</code></li>
+      <li><strong>Tehlikeli Öncelikli Madde (AB Md. 16 / TR YSKY Ek-5):</strong> <code>p<sub>i, K2.4</sub> &ge; 4</code></li>
+      <li><strong>İçme Suyu Özel Koruması (AB Md. 7(3)):</strong> <code>p<sub>i, K1.4</sub> &ge; 4</code></li>
+      <li><strong>Sınıraşan Etki (AB Md. 3, Md. 13):</strong> <code>p<sub>i, K4.1</sub> &ge; 4</code></li>
+    </ul>
 
     <h2>4. Değerlendirme Kriterleri ve Varsayılan Ağırlıklar</h2>
     <div class="caption">Tablo 1. Sistemde tanımlı 4 ana başlık, 16 alt kriter, hukuki dayanaklar ve varsayılan ağırlıklar</div>
@@ -312,6 +356,8 @@
     <div class="ref-list">
       <p>European Commission. (2024). <em>Water Framework Directive</em>. Directorate-General for Environment. Erişim tarihi: 31 Aralık 2026, https://environment.ec.europa.eu/topics/water/water-framework-directive_en</p>
       <p>European Parliament &amp; Council. (2000). <em>Directive 2000/60/EC of the European Parliament and of the Council of 23 October 2000 establishing a framework for Community action in the field of water policy</em> (OJ L 327, 22.12.2000, pp. 1–73). EUR-Lex. https://eur-lex.europa.eu/eli/dir/2000/60/oj/eng</p>
+      <p>Malczewski, J. (1999). <em>GIS and Multicriteria Decision Analysis</em>. John Wiley &amp; Sons.</p>
+      <p>Saaty, T. L. (1980). <em>The Analytic Hierarchy Process</em>. McGraw-Hill.</p>
       <p>T.C. Çevre, Şehircilik ve İklim Değişikliği Bakanlığı &amp; Tarım ve Orman Bakanlığı. (2012–2024). <em>Yerüstü Su Kalitesi Yönetmeliği, Su Kirliliği Kontrolü Yönetmeliği, Kentsel Atıksu Arıtımı Yönetmeliği ve İçme-Kullanma Suyu Havzalarının Korunmasına Dair Yönetmelik</em>. Resmî Gazete.</p>
     </div>
   </article>

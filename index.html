@@ -510,7 +510,7 @@
         <div>
           <label class="field-label" for="pathInput">Klasör veya Dosya Yolu</label>
           <div class="path-row">
-            <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar" />
+            <input type="text" id="pathInput" class="path-input" value="M:\" placeholder="Örn: M:\Havzalar" onkeydown="if(event.key==='Enter') analyzePath()" />
             <button type="button" class="btn btn-outline" onclick="pickNative('folder')">Klasör Seç</button>
             <button type="button" class="btn btn-outline" onclick="pickNative('file')">Dosya Seç</button>
             <button type="button" class="btn btn-outline" onclick="openBrowserModal()">Gözat</button>
@@ -729,13 +729,26 @@
             showToast("JSON dosyasında geçerli havza verisi bulunamadı.", true);
             return;
           }
-          basins = incoming.map(item => ({
-            name: item.name || "İsimsiz Havza",
-            path: item.path || "JSON İçe Aktarım",
-            scores: item.scores || {},
-            evidences: item.evidences || {},
-            notes: item.notes || {}
-          }));
+          basins = incoming.map(item => {
+            const cleanScores = {};
+            const rawScores = item.scores || {};
+            CRITERIA.forEach(c => {
+              const v = rawScores[c.id];
+              if (v === null || v === undefined || v === "") {
+                cleanScores[c.id] = null;
+              } else {
+                const n = Number(v);
+                cleanScores[c.id] = Number.isNaN(n) ? null : Math.max(0, Math.min(5, Math.round(n)));
+              }
+            });
+            return {
+              name: item.name || "İsimsiz Havza",
+              path: item.path || "JSON İçe Aktarım",
+              scores: cleanScores,
+              evidences: item.evidences || {},
+              notes: item.notes || {}
+            };
+          });
           saveBasins();
           renderAll();
           renderScoringForm();
@@ -922,6 +935,7 @@
             <td class="no-print" style="white-space:nowrap;">
               <button class="btn btn-outline btn-sm" onclick="editBasin(${item.idx})">Puanla</button>
               <button class="btn btn-outline btn-sm" onclick="renameBasin(${item.idx})" title="Havza adını düzenle">Ad</button>
+              <button class="btn btn-outline btn-sm" onclick="duplicateBasin(${item.idx})" title="Tedbir öncesi/sonrası kıyaslama için kopyala">Kopyala</button>
               <button class="btn btn-danger-outline btn-sm" onclick="removeBasin(${item.idx})">Sil</button>
             </td>
           </tr>`;
@@ -1039,6 +1053,20 @@
       showToast("Havza adı güncellendi.");
     }
 
+    function duplicateBasin(idx) {
+      const b = basins[idx];
+      if (!b) return;
+      basins.push({
+        name: `${b.name} (Kopya)`,
+        path: b.path || "Kopya",
+        scores: { ...(b.scores || {}) },
+        evidences: { ...(b.evidences || {}) },
+        notes: { ...(b.notes || {}) }
+      });
+      renderAll();
+      showToast(`"${b.name}" kopyalandı.`);
+    }
+
     function removeBasin(idx) {
       const b = basins[idx];
       if (!b) return;
@@ -1058,7 +1086,7 @@
 
     function addManualBasin() {
       const name = prompt("Havza / Alt Havza adını girin:");
-      if (!name) return;
+      if (!name || !name.trim()) return;
       const scores = {};
       const evidences = {};
       const notes = {};

@@ -6,7 +6,8 @@ const {
   computeNormalizedWeights,
   computePresetWeights,
   getRecommendedMeasures,
-  calcBasinMetrics
+  calcBasinMetrics,
+  computeSensitivityMatrix
 } = require("../scoring.js");
 
 test("default weights sum to 100 across 16 criteria", () => {
@@ -73,4 +74,16 @@ test("getRecommendedMeasures returns default monitoring when all scores are low"
   const measures = getRecommendedMeasures({ k1_1: 1, k1_2: 2 });
   assert.equal(measures.length, 1);
   assert.match(measures[0], /Ek V/);
+});
+
+test("computeSensitivityMatrix ranks basins across all 8 presets", () => {
+  const high = { name: "High", scores: { k1_1: 5, k1_2: 5, k1_3: 5, k1_4: 5, k2_1: 5, k2_2: 5, k2_3: 5, k2_4: 5 } };
+  const low = { name: "Low", scores: { k1_1: 1, k1_2: 1, k1_3: 1, k1_4: 1, k2_1: 1, k2_2: 1, k2_3: 1, k2_4: 1 } };
+  const res = computeSensitivityMatrix([low, high]);
+  assert.equal(res.presets.length, 8);
+  assert.equal(res.rows[0].name, "High");
+  assert.equal(res.rows[0].winCount, 8);
+  assert.equal(res.rows[0].avgRank, 1);
+  assert.equal(res.rows[1].name, "Low");
+  assert.equal(res.rows[1].winCount, 0);
 });

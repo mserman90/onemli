@@ -152,6 +152,43 @@
     return { totalScore, catPct, alerts, filledCount, completenessPct };
   }
 
+  function computeSensitivityMatrix(basinList) {
+    if (!Array.isArray(basinList) || basinList.length === 0) return { presets: [], rows: [] };
+    const presetKeys = Object.keys(PRESET_LABELS);
+    const presetWeights = {};
+    presetKeys.forEach(k => { presetWeights[k] = computePresetWeights(k); });
+
+    const matrix = basinList.map((b, idx) => ({
+      idx,
+      name: b.name || `Havza ${idx + 1}`,
+      winCount: 0,
+      ranksByPreset: {},
+      scoresByPreset: {}
+    }));
+
+    presetKeys.forEach(k => {
+      const ranked = basinList
+        .map((b, idx) => ({ idx, score: calcBasinMetrics(b, presetWeights[k]).totalScore }))
+        .sort((a, b) => b.score - a.score);
+      ranked.forEach((entry, rankIdx) => {
+        const row = matrix[entry.idx];
+        row.ranksByPreset[k] = rankIdx + 1;
+        row.scoresByPreset[k] = entry.score;
+        if (rankIdx === 0) row.winCount++;
+      });
+    });
+
+    matrix.forEach(row => {
+      const ranks = Object.values(row.ranksByPreset);
+      row.avgRank = ranks.reduce((a, b) => a + b, 0) / ranks.length;
+      row.minRank = Math.min(...ranks);
+      row.maxRank = Math.max(...ranks);
+    });
+
+    matrix.sort((a, b) => a.avgRank - b.avgRank || b.winCount - a.winCount);
+    return { presets: presetKeys, rows: matrix };
+  }
+
   return {
     CATEGORIES,
     CRITERIA,
@@ -160,6 +197,7 @@
     computeNormalizedWeights,
     computePresetWeights,
     getRecommendedMeasures,
-    calcBasinMetrics
+    calcBasinMetrics,
+    computeSensitivityMatrix
   };
 }));

@@ -550,7 +550,9 @@ try {
                     $results = @()
                     $item = Get-Item -LiteralPath $targetPath
                     if ($mode -eq "subfolders" -and $item.PSIsContainer) {
-                        $subDirs = Get-ChildItem -LiteralPath $targetPath -Directory -ErrorAction SilentlyContinue | Sort-Object Name
+                        $subDirs = Get-ChildItem -LiteralPath $targetPath -Directory -ErrorAction SilentlyContinue |
+                            Where-Object { $_.Name -notin @(".git", "node_modules", ".vscode", "__pycache__") -and -not $_.Name.StartsWith(".") } |
+                            Sort-Object Name
                         foreach ($sd in $subDirs) {
                             $res = Analyze-TargetPath -TargetPath $sd.FullName -DisplayName $sd.Name
                             if ($null -ne $res) { $results += $res }

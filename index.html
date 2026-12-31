@@ -592,6 +592,14 @@
           </table>
         </div>
       </div>
+
+      <div id="sensitivityCard" class="card" style="display:none;">
+        <div class="card-title">
+          <span>Senaryo Duyarlılık Analizi (8 SÇD Senaryosunda Sıralama Kararlılığı)</span>
+          <span style="font-size:0.78rem; color:var(--muted); font-weight:500;">Ağırlık varsayımları değiştiğinde sıralamanın ne kadar kararlı kaldığını gösterir</span>
+        </div>
+        <div class="table-wrap" id="sensitivityTableWrap"></div>
+      </div>
     </div>
 
     <!-- SEKME 2: Kriter Puanlama -->
@@ -636,7 +644,7 @@
   </footer>
 
   <!-- M: Tarayıcı Modal -->
-  <div class="modal-backdrop" id="browserModal">
+  <div class="modal-backdrop" id="browserModal" onclick="if(event.target===this) closeBrowserModal()">
     <div class="modal">
       <div class="modal-header">
         <span>M: Sürücüsü Klasör / Dosya Tarayıcısı</span>
@@ -670,7 +678,8 @@
       computeNormalizedWeights,
       computePresetWeights,
       getRecommendedMeasures,
-      calcBasinMetrics: calcMetricsCore
+      calcBasinMetrics: calcMetricsCore,
+      computeSensitivityMatrix
     } = window.ScdScoring;
 
     let weights = {};
@@ -707,6 +716,8 @@
                 weights[c.id] = data.agirliklar[c.id];
               }
             });
+            const ps = document.getElementById("presetSelect");
+            if (ps) ps.value = "custom";
             saveWeights();
             renderWeightsForm();
           }
@@ -920,7 +931,55 @@
       sel.innerHTML = basins.map((b, i) => `<option value="${i}">${escapeHtml(b.name)}</option>`).join("");
       if (prevVal !== "" && basins[prevVal]) sel.value = prevVal;
 
+      renderSensitivityCard();
       saveBasins();
+    }
+
+    function renderSensitivityCard() {
+      const card = document.getElementById("sensitivityCard");
+      const wrap = document.getElementById("sensitivityTableWrap");
+      if (!card || !wrap) return;
+      if (basins.length < 2) {
+        card.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+      const { presets, rows } = computeSensitivityMatrix(basins);
+      const shortNames = {
+        balanced: "Dengeli",
+        legal: "Hukuki",
+        risk: "Risk",
+        econ: "Ekonomik",
+        drinking: "İçme Suyu",
+        groundwater: "Yeraltı S.",
+        transboundary: "Sınıraşan",
+        natura: "Korunan A."
+      };
+      card.style.display = "block";
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Havza</th>
+              <th>1. Sıra Sayısı</th>
+              <th>Ort. Sıra</th>
+              ${presets.map(p => `<th title="${escapeHtml(PRESET_LABELS[p])}">${shortNames[p] || p}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td><span class="tag ${r.winCount > 0 ? "tag-ok" : "tag-warn"}">${r.winCount} / ${presets.length}</span></td>
+                <td>${r.avgRank.toFixed(1)}</td>
+                ${presets.map(p => {
+                  const rk = r.ranksByPreset[p];
+                  return `<td style="text-align:center; font-weight:${rk === 1 ? "800" : "500"}; color:${rk === 1 ? "var(--primary-dark)" : "var(--muted)"};">${rk}.</td>`;
+                }).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
     }
 
     function renderRadarSvg(topItems) {
@@ -1291,8 +1350,11 @@
         if (data.basins && data.basins.length > 0) {
           data.basins.forEach(nb => {
             const existingIdx = basins.findIndex(b => b.path === nb.path);
-            if (existingIdx >= 0) basins[existingIdx] = nb;
-            else basins.push(nb);
+            if (existingIdx >= 0) {
+              basins[existingIdx] = { ...nb, notes: basins[existingIdx].notes || {} };
+            } else {
+              basins.push({ ...nb, notes: nb.notes || {} });
+            }
           });
           renderAll();
           showToast(`${data.basins.length} havza başarıyla tarandı ve SÇD kriterlerine göre puanlandı.`);
@@ -1370,7 +1432,8 @@
         tarih: new Date().toISOString(),
         direktif: "2000/60/EC (SÇD)",
         agirliklar: weights,
-        havzalar: basins.map(b => ({ ...b, hesaplama: calcBasinMetrics(b) })).sort((a,b) => b.hesaplama.totalScore - a.hesaplama.totalScore)
+        havzalar: basins.map(b => ({ ...b, hesaplama: calcBasinMetrics(b) })).sort((a,b) => b.hesaplama.totalScore - a.hesaplama.totalScore),
+        duyarlilikMatrisi: basins.length >= 2 ? computeSensitivityMatrix(basins) : null
       };
       downloadFile(JSON.stringify(payload, null, 2), "scd-havza-oncelik-raporu.json", "application/json;charset=utf-8;");
     }
@@ -1393,6 +1456,10 @@
     function escapeAttr(str) {
       return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeBrowserModal();
+    });
 
     // Başlangıç
     loadSavedWeights();

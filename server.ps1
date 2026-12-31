@@ -69,8 +69,9 @@ function Read-WaterFileText {
                         try {
                             $sr = New-Object System.IO.StreamReader($entry.Open(), [System.Text.Encoding]::UTF8)
                             $raw = $sr.ReadToEnd()
-                            # XML etiketlerini boşlukla değiştirerek okunabilir metni çıkar
+                            # XML etiketlerini boşlukla değiştir ve XML varlıklarını çöz
                             $clean = [regex]::Replace($raw, "<[^>]+>", " ")
+                            $clean = [System.Net.WebUtility]::HtmlDecode($clean)
                             $null = $sb.AppendLine($clean)
                         } finally {
                             if ($null -ne $sr) { $sr.Dispose() }
@@ -263,7 +264,10 @@ function Analyze-TargetPath {
     $files = @()
     if ($item.PSIsContainer) {
         $files = Get-ChildItem -LiteralPath $TargetPath -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object { $SupportedExts -contains $_.Extension.ToLowerInvariant() } |
+            Where-Object {
+                ($_.FullName -notmatch "\\(\.git|node_modules)\\") -and
+                ($SupportedExts -contains $_.Extension.ToLowerInvariant())
+            } |
             Select-Object -First 200
     } else {
         $files = @($item)

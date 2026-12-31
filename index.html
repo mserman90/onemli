@@ -447,10 +447,11 @@
     footer a { color: var(--primary); }
 
     @media print {
-      header .header-actions, .no-print, .tabs { display: none !important; }
+      header .header-actions, .no-print, .tabs, input[type="range"], .empty-note { display: none !important; }
       .tab-panel { display: block !important; }
       body { background: #fff; }
       .card, .winner-card { box-shadow: none; break-inside: avoid; }
+      .crit-row { break-inside: avoid; }
     }
   </style>
 </head>
@@ -837,6 +838,11 @@
               <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:4px;">Ağırlıklı Öncelik Puanı</div>
               <div class="winner-score">${w.metrics.totalScore.toFixed(1)}<span> / 100</span></div>
               <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">${enriched.length} havza arasından 1. sırada</div>
+              ${enriched.length >= 2 ? (() => {
+                const gap = w.metrics.totalScore - enriched[1].metrics.totalScore;
+                const closeNote = gap < 3 ? " (yakın öncelik)" : "";
+                return `<div style="font-size:0.76rem; color:var(--primary-dark); font-weight:600; margin-top:4px;">2. sıradaki ${escapeHtml(enriched[1].basin.name)} ile fark: +${gap.toFixed(1)} puan${closeNote}</div>`;
+              })() : ""}
             </div>
           </div>`;
       } else {
@@ -1069,8 +1075,8 @@
                 <div class="crit-name">${c.name}<span class="crit-legal">${renderLegalLinks(c.legal)}</span></div>
                 <div class="crit-desc">${c.desc}</div>
                 ${ev ? `<div class="crit-evidence"><strong>Kanıt:</strong> ${escapeHtml(ev)}</div>` : ""}
-                <input type="text" value="${escapeHtml(note)}" placeholder="Uzman gerekçe notu ekle (isteğe bağlı)..."
-                  onchange="updateNote(${idx}, '${c.id}', this.value)"
+                <input type="text" class="${note ? "has-note" : "empty-note"}" value="${escapeHtml(note)}" placeholder="Uzman gerekçe notu ekle (isteğe bağlı)..."
+                  onchange="updateNote(${idx}, '${c.id}', this.value, this)"
                   style="width:100%; margin-top:6px; padding:5px 8px; font-size:0.78rem; background:var(--surface-alt);" />
               </div>
               <div style="font-size:0.8rem; color:var(--muted); text-align:center;">
@@ -1091,9 +1097,14 @@
       container.innerHTML = html;
     }
 
-    function updateNote(basinIdx, critId, val) {
+    function updateNote(basinIdx, critId, val, inputEl) {
       if (!basins[basinIdx].notes) basins[basinIdx].notes = {};
-      basins[basinIdx].notes[critId] = String(val || "").trim();
+      const cleaned = String(val || "").trim();
+      basins[basinIdx].notes[critId] = cleaned;
+      if (inputEl) {
+        inputEl.classList.toggle("empty-note", !cleaned);
+        inputEl.classList.toggle("has-note", !!cleaned);
+      }
       saveBasins();
     }
 

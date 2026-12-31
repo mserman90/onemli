@@ -315,35 +315,37 @@
     </table>
 
     <h2>6. Uygulama ve Kullanım Kılavuzu</h2>
-    <h3>6.1. Sistemi Başlatma</h3>
+    <h3>6.1. Sistemi Açma (Web Sürümü)</h3>
     <ol>
-      <li>Proje klasöründe bulunan <code>Baslat.bat</code> dosyasına çift tıklayınız.</li>
-      <li>PowerShell yerel sunucusu başlatılacak ve varsayılan web tarayıcınızda <code>http://localhost:8765/</code> adresi otomatik olarak açılacaktır.</li>
-      <li>Kapatmak için açık kalan komut penceresini kapatabilir veya <code>Ctrl + C</code> tuşlarına basabilirsiniz.</li>
+      <li>Uygulamaya doğrudan tarayıcınızdan <a href="https://scd-havza-oncelik-msermans-projects.vercel.app" target="_blank">https://scd-havza-oncelik-msermans-projects.vercel.app</a> adresinden erişebilirsiniz.</li>
+      <li>Bu kılavuzun güncel ve PDF olarak indirilebilir sürümü <a href="https://scd-havza-oncelik-msermans-projects.vercel.app/kilavuz" target="_blank">/kilavuz</a> adresinde yayınlanmaktadır.</li>
+      <li>Herhangi bir kurulum, ek yazılım veya yönetici yetkisi gerekmez.</li>
     </ol>
 
-    <h3>6.2. M: Sürücüsünden Klasör veya Dosya Seçimi</h3>
+    <h3>6.2. Havza Verisi Ekleme ve Senaryo Seçimi</h3>
     <ol>
-      <li><strong>M: Gözat</strong> butonu ile uygulama içindeki tarayıcıdan veya <strong>Klasör Seç... / Dosya Seç...</strong> butonları ile doğrudan Windows dosya iletişim kutusundan hedef seçiniz.</li>
-      <li><strong>Tarama Modu</strong> alanından <em>Tek Havza (Klasör / Dosya)</em> veya birden çok alt havzayı tek seferde karşılaştırmak için <em>Alt Klasörleri Ayrı Havza Olarak Tara</em> seçeneğini belirleyiniz.</li>
-      <li><strong>Tara ve Puanla</strong> butonuna basınız. Sistem dosyaları analiz ederek her havza için 16 kritere göre kanıtlı taslak puanlar üretir ve sıralamayı oluşturur.</li>
+      <li><strong>Örnek 4 Havza Yükle:</strong> Sistemi hazır bir SÇD senaryosuyla anında test etmek için üst menüdeki butonu kullanabilirsiniz.</li>
+      <li><strong>+ Manuel Havza Ekle:</strong> Değerlendirmek istediğiniz havza veya alt havzaları tek tek ekleyebilirsiniz.</li>
+      <li><strong>JSON İçe Aktar:</strong> Daha önce kaydedilmiş bir değerlendirme dosyasını (<code>.json</code>) yükleyerek tüm puan ve ağırlıkları geri getirebilirsiniz.</li>
+      <li><strong>Politika Senaryoları:</strong> <em>Dengeli SÇD</em>, <em>Hukuki Odaklı</em>, <em>Kirlilik/Risk</em> ve <em>Ekonomik</em> önayarlarıyla duyarlılık analizi yapabilirsiniz.</li>
     </ol>
 
     <h3>6.3. Uzman Puanlaması ve Ağırlık Ayarları</h3>
     <ul>
-      <li><strong>Havza Kriter Puanlaması ve Kanıtlar</strong> sekmesinde her kriterin yanında otomatik eşleşen dosya ve terim kanıtları gösterilir. Uzman, 0–5 arasındaki puanları kaydırıcıyla güncelleyebilir.</li>
-      <li><strong>Kriter Ağırlıkları</strong> sekmesinde her kriterin ağırlığı kaydırıcı veya sayı kutusu ile değiştirilebilir; <strong>%100'e Normalize Et</strong> butonu toplamı tek tıkla 100’e ölçekler. Özel ağırlıklar tarayıcı hafızasında (<code>localStorage</code>) saklanır.</li>
+      <li><strong>Havza Kriter Puanlaması ve Kanıtlar</strong> sekmesinde 16 kriterin her biri 0–5 arası puanlanır; puanlar değiştirildiğinde sıralama, görsel karşılaştırma grafiği ve önerilen tedbir paketi anlık olarak güncellenir.</li>
+      <li><strong>Kriter Ağırlıkları</strong> sekmesinde her kriterin ağırlığı kaydırıcı veya sayı kutusu ile değiştirilebilir; <strong>%100'e Normalize Et</strong> butonu toplamı tek tıkla 100’e ölçekler.</li>
+      <li>Tüm havza puanları ve özel ağırlıklar her kullanıcının kendi tarayıcısında (<code>localStorage</code>) otomatik olarak saklanır.</li>
     </ul>
 
     <h3>6.4. Raporlama ve Dışa Aktarım</h3>
     <ul>
       <li><strong>CSV İndir:</strong> Excel uyumlu (UTF-8 BOM) tablo çıktısı üretir.</li>
-      <li><strong>JSON İndir:</strong> Tüm ağırlık, puan ve kanıt verilerini makinece okunabilir yapıda kaydeder.</li>
+      <li><strong>JSON İndir:</strong> Tüm ağırlık, puan ve sıralama verilerini makinece okunabilir yapıda kaydeder.</li>
       <li><strong>Rapor Yazdır / PDF:</strong> Tarayıcının yazdırma penceresi üzerinden doğrudan PDF olarak kaydedilebilir.</li>
     </ul>
 
     <div class="callout">
-      <strong>Not (Hızlı Test):</strong> M: sürücüsünde henüz veri klasörü hazır değilse üst menüdeki <strong>Örnek 4 Havza Yükle</strong> butonu ile örnek senaryo üzerinden tüm sıralama, uyarı ve ağırlıklandırma işlevleri anında denenebilir.
+      <strong>Not (Veri Tamlığı ve Güvenlik):</strong> Sıralama tablosundaki <em>Veri Tamlığı (%)</em> sütunu her havza için puanlanan kriter oranını gösterir. Tüm hesaplamalar doğrudan tarayıcınızda gerçekleştirilir ve verileriniz diğer kullanıcılarla paylaşılmaz.
     </div>
 
     <h2>7. Tartışma ve Sınırlılıklar</h2>
